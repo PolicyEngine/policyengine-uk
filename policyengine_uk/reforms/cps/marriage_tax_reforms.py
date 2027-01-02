@@ -1,6 +1,7 @@
 import sys
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.household_subset import release_branch
 from policyengine_uk.utils.reform_roles import entered, reform_roles
 from policyengine_uk.utils.income_tax import (
     ALLOWANCES,
@@ -43,9 +44,6 @@ from policyengine_uk.variables.gov.hmrc.income_tax.net_income import (
 )
 from policyengine_uk.variables.gov.hmrc.income_tax.adjusted_net_income import (
     adjusted_net_income as baseline_adjusted_net_income,
-)
-from policyengine_uk.variables.gov.hmrc.income_tax.allowances.makes_marriage_allowance_election import (
-    release,
 )
 from typing import Optional
 
@@ -441,7 +439,7 @@ def create_marriage_neutral_income_tax_reform(
                     )
                 finally:
                     simulation.branches.pop(name, None)
-                    release(branch)
+                    release_branch(branch)
 
             # The 2017 winter fuel calculation can already be close to the
             # default depth when it reaches these two nested tax calculations.

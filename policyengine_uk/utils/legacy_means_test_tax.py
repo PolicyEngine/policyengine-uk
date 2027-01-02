@@ -7,6 +7,7 @@ both read this split, so the two cannot share the reductions differently.
 import numpy as np
 
 from policyengine_uk.model_api import add, max_, min_
+from policyengine_uk.utils.income_tax import dividend_tax_credit_on_taxed_dividends
 from policyengine_uk.utils.uc_income_tax import tax_from_withdrawn_allowance
 
 # Benefits that are taxed (ITEPA 2003 s.660(1) Table A) but that the means
@@ -22,15 +23,18 @@ TAXED_BUT_NOT_COUNTED_BENEFITS = (
 )
 
 
-def tax_on_counted_income_from_withdrawn_allowance(person, period, parameters):
+def tax_on_counted_income_from_withdrawn_allowance(
+    person, period, parameters, *, counted_miscellaneous=0
+):
     """Tax that a Gift Aid shortfall brings back on income the tests count.
 
     From pension age the tests disregard tax payable on any counted income, wages
     included (SPC Regs 2002 reg 17(10)(a); HB (SPC) Regs 2006 reg 33(12)). Below
     it they take off only the tax deducted from pay, and nothing says that payroll
-    collects this, so only tax on pensions and taxable benefits counts. Notional
-    tax stands in for the tax on a trade. The trade, and wages that don't count
-    here, use the allowance first.
+    collects this. Alongside pensions and taxable benefits, a scheme can
+    include taxable miscellaneous receipts it counts as non-earnings.
+    Notional tax stands in for the tax on a trade. The trade, and wages
+    that don't count here, use the allowance first.
     """
     if not (person("gift_aid_charge", period) > 0).any():
         return person.empty_array()
@@ -43,6 +47,7 @@ def tax_on_counted_income_from_withdrawn_allowance(person, period, parameters):
         + person("taxable_pension_income", period)
         + person("taxable_social_security_income", period)
         - add(person, period, list(TAXED_BUT_NOT_COUNTED_BENEFITS))
+        + counted_miscellaneous
     )
     first = wages - counted_wages + person("taxable_self_employment_income", period)
     return tax_from_withdrawn_allowance(person, period, parameters, counted, first)
@@ -55,7 +60,8 @@ def legacy_means_test_tax_split(person, period, *, earned_income_first=False):
     Counted income carries the tax on earnings, pensions and taxable benefits
     (``earned_income_tax``) and the tax on taxable rent-a-room income
     (``rent_a_room_income_tax``). Income from capital carries the tax on
-    savings, dividends and the rest of property income. The residential
+    savings, dividends and the rest of property income. The tax on dividends is
+    after their tax credit, which ended in 2016-17. The residential
     finance-cost reduction comes off the tax on property income left on the
     capital side, and no further: any excess joins the general reductions,
     which the formula shares in proportion to the Step 4 tax left on each side.
@@ -67,6 +73,7 @@ def legacy_means_test_tax_split(person, period, *, earned_income_first=False):
     capital_property_tax = max_(0, property_tax - rent_a_room_tax)
     capital = (
         add(person, period, ["savings_income_tax", "dividend_income_tax"])
+        - dividend_tax_credit_on_taxed_dividends(person, period)
         + capital_property_tax
     )
     before_reductions = counted + capital

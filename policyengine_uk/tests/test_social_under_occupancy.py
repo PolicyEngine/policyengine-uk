@@ -699,7 +699,8 @@ CARER = dict(
             {**WORK_RELATED, "employment_income": 5_200, "hours_worked": 416},
             {},
             2024,
-            4_789,
+            # Para 10A leaves only £4,706, so £8,000 × 86% is payable.
+            6_880,
             dict(housing_benefit_permitted_work_disregard=5_200),
             6_880,
         ),
@@ -724,7 +725,8 @@ CARER = dict(
             ),
             {},
             2024,
-            5_968.62,
+            # Para 10A leaves £5,881.20 below £6,916, so £8,000 × 86%.
+            6_880,
             dict(housing_benefit_permitted_work_disregard=5_200),
             6_880,
         ),
@@ -818,11 +820,10 @@ def test_work_related_esa_and_a_partners_pay():
         amounts[name] = housing_benefit(data)
     # As on main: £4,706 + £7,000 - £520 is £3,789 over £142.25 x 52 = £7,397.
     assert amounts["nothing"] == pytest.approx(1_537.15, abs=0.01)
-    # The law disregards £1,040 (Sch 4 para 3(2)), but the component is still
-    # open: £4,000 - 65% x £3,269, as on main with this entry.
-    assert amounts["disregard"] == pytest.approx(1_875.15, abs=0.01)
     assert amounts["allowance"] == pytest.approx(1_537.15, abs=0.01)
-    # By law for an award without the component: £3,440 - 65% x £3,269.
+    # The law disregards £1,040 (Sch 4 para 3(2)). £90.50 a week holds no
+    # component: £3,440 - 65% x £3,269, also with the allowance entered.
+    assert amounts["disregard"] == pytest.approx(1_315.15, abs=0.01)
     assert amounts["both"] == pytest.approx(1_315.15, abs=0.01)
 
 
@@ -900,10 +901,10 @@ def test_applicable_amount_entered_for_one_home_of_two():
                 facts["members"] = ["second tenant"]
             data[group][f"second {name}"] = facts
     # £6,880 - 65% x (£9,740 - £4,706) for the first. The second's omitted
-    # amount becomes 0 (#3350): £8,000 - 65% x £9,740, as on main.
+    # amount is worked out, and is the same.
     amounts = Simulation(situation=data).calculate(HB, 2024)
-    np.testing.assert_allclose(amounts, [3_607.90, 1_669], atol=0.01)
-    # With its amount entered too, it gets what the law gives.
+    np.testing.assert_allclose(amounts, [3_607.90, 3_607.90], atol=0.01)
+    # So it is with the amount entered too.
     data["benunits"]["second family"]["housing_benefit_applicable_amount"] = {
         2024: 4_706
     }

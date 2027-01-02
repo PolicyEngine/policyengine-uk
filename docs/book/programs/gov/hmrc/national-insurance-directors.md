@@ -17,9 +17,13 @@ rates for a person who was a director throughout the tax year, had one
 employment and was in category A until State Pension age. The input defaults
 to `False` and
 the model does not infer it from salary, dividends or company ownership.
-In other model years, even an explicit `True` leaves the ordinary calculation
-unchanged, with one exception: in 2015–16 it gives a member of a contracted-out
-pension scheme the yearly limits of the rebate. A value entered for one year carries forward to later years, like
+In 2015–16, `True` selects the annual rebate limits for a contracted-out
+director. When the rebate absorbs the calculated contribution, the Class 4
+maximum uses the £8,060 annual primary threshold on pay from liable paydays.
+This calculation assumes one job. It does not apply if you enter primary
+NI for any month or supply qualifying earnings separately.
+In the other years `True` leaves the ordinary calculation unchanged.
+A value entered for one year carries forward to later years, like
 other inputs, so enter `False` for a later year in which it is not so.
 
 Regulation 8(3) also gives the whole-year earnings period to a person who was a
@@ -151,11 +155,17 @@ NI on salary sacrifice above the cap use the same rate.
 An election for a veteran or special tax site uses the same annual rate above
 the applicable whole-year limit.
 
-A director under 21 and an apprentice director under 25 are in other categories.
-Leave the input out for them, also in the year of that birthday. HMRC adds up the
-pay before and after it ([CA44 of November 2022][ca44], paragraphs 57 to 59),
-and the model does not
-([#3899](https://github.com/PolicyEngine/policyengine-uk/issues/3899)).
+For employer NI in 2022–23, also set `is_full_year_category_a_director`
+for a full-year director moving into A from M at 21 or from H at 25 as an
+apprentice. Leave it out for someone in M or H throughout the year.
+An apprentice turning 21 stays in H.
+
+Following [CA44 of November 2022][ca44], paragraphs 57 to 59, earlier pay
+uses the annual bands first. The model counts equal month-end payments
+strictly before the birthday. Only earlier pay over £50,270 is charged.
+Later pay, including a payment on the birthday, uses whatever remains of the
+£9,100 threshold. At £30,000 with a 6 October birthday, six earlier payments
+total £15,000. The other £15,000 bears 14.53%, giving £2,179.50.
 
 Where a reform changes employer NI, the model by default changes pay so that the
 employer's cost [stays the same][incidence], as far as it can. Pay can't fall
@@ -218,7 +228,10 @@ the thresholds in proportion to the weeks. That lowers the thresholds in every
 year, not only the two above. The model would need the number of weeks and the
 pay before and after the appointment. Do not set the input for that year.
 
-Category changes and multiple employments also remain outside it. An
+Other category changes and multiple employments remain outside it. The annual
+rule for a director's 21st or 25th birthday holds in other years, too, but the
+model applies it in 2022–23 only: at £30,000 with a birthday on 6 October 2023
+the employer owes £2,070.00, and the model gives £1,442.10. An
 explicit contribution output supplied by a user retains the existing input
 override contract; the new fact does not validate that supplied amount.
 

@@ -2,11 +2,12 @@
 #
 # It names the source checks that pull requests to this repository must pass:
 # what each one says, the test or command that enforces it, and the CI job that
-# runs it. It also includes the formula rules that policyengine-core shares with
-# country packages, with the exceptions to them.
+# runs it. It also includes the rules on formulas, and on the use of
+# policyengine-core, that core shares with country packages, with the exceptions
+# to them.
 #
 # The checks come from the installed policyengine-core. The Lint job in
-# .github/workflows/pr_code_changes.yaml runs both on every pull request and
+# .github/workflows/pr_code_changes.yaml runs all three on every pull request and
 # merge queue group:
 #   policyengine-core rules guard      keeps this file true: every test file in
 #                                      policyengine_uk/tests/code_health has a
@@ -14,6 +15,10 @@
 #                                      exist
 #   policyengine-core check-formulas   fails when an included formula rule has
 #                                      more findings than in the base branch
+#   policyengine-core check-usage      fails when the package replaces more of
+#                                      core's methods or functions, or uses more
+#                                      of its private names, than in the base
+#                                      branch
 #
 # When to run them, and how to add an exception:
 # docs/engineering/skills/model-structure.md#formulas-and-policyengine-core
@@ -560,7 +565,7 @@ invocation = 'pytest "$TESTS"'
 [[rule]]
 id = "uk.ci.aggregate-impact-workflow"
 category = "ci"
-statement = "The aggregate impact job compares a pull request's merge commit with that commit's first parent, and only totals leave the job, never household-level data."
+statement = "The aggregate impact jobs compare a pull request's merge commit with that commit's first parent, a pull request that changes only tests starts no run, and only totals leave any runner, never household-level data."
 rationale = "policyengine_uk/tests/code_health/test_aggregate_impact_workflow.py"
 scope = [".github/workflows/aggregate-impact.yaml"]
 tier = "mechanical"
@@ -767,6 +772,48 @@ workflow = ".github/workflows/pr_code_changes.yaml"
 job = "Lint"
 invocation = "policyengine-core check-formulas"
 
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/dwp/universal_credit/carer_element/has_uc_award_with_carer_element.py"
+function = "has_uc_award_with_carer_element.formula"
+finding = "person.simulation.get_array('universal_credit', period)"
+reason = "Use an entered UC award only for the households that gave it. Recalculating the award here would loop through the benefit cap and Pension Credit."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "simulation.get_array(name, period)"
+reason = "An entered charge or tax can exceed the calculated ceiling. Exclude just those households before comparing property allowance routes."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "system.get_variable('income_tax')"
+reason = "The ceiling bounds the comparison only while income tax still adds the standard parts."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "system.get_variable(CEILING)"
+reason = "A neutralised ceiling cannot bound a household's charge."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
+function = "people_bounded_by_the_ceiling"
+finding = "system.get_variable(name)"
+reason = "A reform replacing the charge or the payments it recovers can invalidate the ceiling."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/household/BRMA.py"
+function = "brma.formula.latest_readable"
+finding = "holder.variable"
+reason = "Identify the region or rental area whose periods must be filtered for each household."
+
 # Shared helpers that recalculate current law with some inputs held fixed, or
 # compare the two systems' rules. These stay.
 
@@ -831,6 +878,13 @@ reason = "Shared helper of `is_payee_of_couple_award`, which many formulas call 
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/housing_benefit/housing_benefit_meals_deduction.py"
+function = "child_rate_weeks"
+finding = "person.get_holder(name).variable"
+reason = "The bare Core builder fills omitted months with the variable's default and keeps no per-person record. That default cannot establish a birthday for Housing Benefit."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "received"
 finding = "person.simulation.tax_benefit_system.variables[payment]"
@@ -845,6 +899,41 @@ reason = "Shared helper. A person who isn't in a later year's data gets the inpu
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/uc_september.py"
+function = "september_parts.read"
+finding = "simulation.get_array(name, period)"
+reason = "Read only already calculated annual results whose independence of the September boundary is checked in test_uc_september_reuse.py."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/uc_september.py"
+function = "september_parts.read"
+finding = "branch.get_array(name, period)"
+reason = "Check the September branch first so that a copied value never replaces an input or a result already held there."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/uc_september.py"
+function = "september_parts.read"
+finding = "holder.put_in_cache(values[positions[holder.variable.entity.key]], period, branch.branch_name, derived=True)"
+reason = "The branch takes only its households' annual values, marked as derived so they expire with calculated results."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/uc_september.py"
+function = "september_parts.read"
+finding = "holder.variable"
+reason = "Use the variable's declared entity to select the correct person or benefit unit positions for each annual result."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/statutory_parental_pay.py"
+function = "received"
+finding = "person.get_holder(payment).get_array(earlier, person.simulation.branch_name)"
+reason = "Only a parent with earlier reported cash needs both week counts to replace it. The stored entry identifies that person even when this year returns zero for everyone."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"
 finding = "ids.get_array(first, branch)"
@@ -856,6 +945,76 @@ path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"
 finding = "ids.get_array(when, branch)"
 reason = "Shared helper. It reads who is in a later year, to line them up with the people of the first."
+
+[[include.exception]]
+rule = "core.formulas.current-law"
+path = "policyengine_uk/utils/vat.py"
+function = "hospitality_vat"
+finding = "tree.baseline"
+reason = "Baseline VAT needs the unreformed hospitality periods on the same statutory timeline."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/vat.py"
+function = "hospitality_vat"
+finding = "household.simulation.tax_benefit_system.parameters"
+reason = "A single period snapshot omits hospitality rate changes within the fiscal year."
+
+[[include.exception]]
+rule = "core.formulas.dated-parameters"
+path = "policyengine_uk/utils/vat.py"
+function = "hospitality_periods"
+finding = "leaf.values_list"
+reason = "Split the fiscal year at the effective dates of temporary hospitality relief without repeating statutory dates in code."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax.py"
+function = "dividend_tax_credit_on_taxed_dividends"
+finding = "person.simulation.tax_benefit_system.parameters(period.start)"
+reason = "The shared tax split needs the dividend credit for the calculation year, including in means tests that pass only a person and period."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries"
+finding = "system.parameters"
+reason = "Resolve the definition active in this year before tracing a period-specific reform."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries.values"
+finding = "system.parameters"
+reason = "A listed component may be a scalar parameter. Read its value at the start of this tax year."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries"
+finding = "system.variables"
+reason = "Stop tracing at scalar parameters, which have no underlying income entries."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries"
+finding = "system.variables[name]"
+reason = "Use the active variable definition to distinguish an input from a sum and recover its components before adding the credit."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_from_entries.values"
+finding = "system.variables"
+reason = "Distinguish variable names in a sum from paths to scalar parameters."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/income_tax_allocation.py"
+function = "_parts"
+finding = "person.simulation.tax_benefit_system.variables"
+reason = "The full transfer reform changes the pension components. Check whether it is installed before following its list."
 
 [[include.exception]]
 rule = "core.formulas.branches"
@@ -930,21 +1089,182 @@ rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
 function = "thresholds_in_the_prices_of"
 finding = "simulation.tax_benefit_system.parameters"
-reason = "It needs the house price index itself, not its value for one date, because the thresholds take the same steps between years as the stored value of the home."
+reason = "The limits need house price levels for 2026 and the year the value was entered for."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/sdlt_on_residential_property_rent.py"
+function = "sdlt_on_residential_property_rent.formula"
+finding = "household.simulation.tax_benefit_system.parameters"
+reason = "The simulation's residential rent scale retains the grant-date bands alongside the annual bands. The formula argument returns only annualised bands even for a November grant."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/variables/gov/hmrc/sdlt_on_non_residential_property_rent.py"
+function = "sdlt_on_non_residential_property_rent.formula"
+finding = "household.simulation.tax_benefit_system.parameters"
+reason = "The simulation's business rent scale retains the grant-date bands alongside the annual bands. The formula argument loses the 17 March 2016 change within the tax year."
 
 [[include.exception]]
 rule = "core.formulas.outside-data"
 path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
 function = "thresholds_in_the_prices_of"
 finding = "simulation.dataset"
-reason = "It asks for which year a dataset gave the value of the home. It reads no amount from it."
+reason = "A projected home is compared as it was entered, so that rounding moves it across no band. An edited year stands for itself."
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
 function = "thresholds_in_the_prices_of"
 finding = "holder.get_array(latest, simulation.branch_name)"
-reason = "It compares the stored value with the dataset's own, to see whether a later entry replaced it. Nothing is worked out from it."
+reason = "The band uses the entered value before uprating. It is compared with the dataset to see whether the projection made it or somebody entered it later."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_liability.py"
+function = "thresholds_in_the_prices_of"
+finding = "simulation.tax_benefit_system.get_variable(value_name)"
+reason = "A reform can work out the value of a home. Its result then comes before a value entered for an earlier year."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "baseline.branch_name"
+reason = "A temporary comparison must never reuse the baseline's own name."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "baseline.branches"
+reason = "Choose an unused name so the comparison cannot alter another caller's branch."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "baseline.temporary_branch(name)"
+reason = "A private branch keeps household edits out of the baseline shared with other simulations."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_uk/utils/current_law.py"
+function = "_calculated"
+finding = "simulation.calculate(name, period)"
+reason = "When only the scenario stored an amount, unedited rows need the value current law calculates for that variable and period."
+
+[[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_uk/utils/current_law.py"
+function = "_reprice_health_elements"
+finding = "branch.tax_benefit_system.parameters"
+reason = "The comparison runs outside a formula's own parameters and needs to know whether current law's rebalancing is active in the entry's year."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_uk/utils/current_law.py"
+function = "_reprice_health_elements"
+finding = "branch.calculate(NEW_CLAIMANT_STATUS, period)"
+reason = "Which of current law's two amounts applies depends on the family's claimant status on the temporary branch."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_uk/utils/current_law.py"
+function = "_reprice_health_elements"
+finding = "branch.calculate(name, period)"
+reason = "An entered health element says who has one, whatever the amount written."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/shared_calculations.py"
+function = "forget_shared_calculations"
+finding = "simulation._inputs_may_differ"
+reason = "Remember possible edits across copies so an unedited household can reuse supplied awards without scanning its inputs."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "branch.delete_arrays(variable, period)"
+reason = "Remove entries the household deleted, only on the temporary current-law branch."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "branch.drop_computed_arrays()"
+reason = "Discard calculations inherited from the old household before calculating at the edited inputs."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "_replay"
+finding = "branch.get_holder(name).set_input(period, value, branch.branch_name)"
+reason = "Replay the household's validated arrays for their stored periods only on the temporary branch."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "_reprice_health_elements"
+finding = "branch.drop_computed_arrays()"
+reason = "Discard awards calculated with the entered amount before calculating at current law's own."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/current_law.py"
+function = "current_law_at_inputs"
+finding = "baseline.tax_benefit_system.variables"
+reason = "A reform can add inputs. Current law doesn't have them, so they stay out of the comparison."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_uk/utils/measurement_branches.py"
+function = "hold_deduction_status"
+finding = "parent.calculate(name, period)"
+reason = "Read the family's debt status at its actual earnings before measuring a marginal change."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_uk/utils/measurement_branches.py"
+function = "hold_deduction_status"
+finding = "parent.calculate('universal_credit_pre_benefit_cap', period)"
+reason = "Only families with an award before the step have a debt decision to keep."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/measurement_branches.py"
+function = "hold_deduction_status"
+finding = "branch._held_deductions"
+reason = "Keep the pre-step award mask and decision together on the temporary measurement branch for that period."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "restrict_snapshot"
+finding = "simulation._built_inputs"
+reason = "Compare each selected household with its own construction entries and pre-response pay, leaving the parent snapshot intact."
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/current_law.py"
+function = "restrict_snapshot"
+finding = "simulation._held_deductions"
+reason = "A measurement restricted to fewer families must keep the award and debt masks for exactly those families."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/current_law.py"
+function = "_calculated"
+finding = "simulation.tax_benefit_system.get_variable(name)"
+reason = "A category is stored as a number, and only the variable's definition holds its categories."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/current_law.py"
+function = "_take"
+finding = "system.get_variable(name)"
+reason = "The variable's entity determines whether to select person, family or household rows from the snapshot."
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
@@ -969,6 +1289,13 @@ reason = "The parameters name the kinds of income and capital that count. Some b
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/benefit_cap_child_benefit.py"
+function = "benefit_cap_child_benefit.formula"
+finding = "benunit.simulation.tax_benefit_system.get_variable('child_benefit')"
+reason = "A reform can switch Child Benefit off by neutralising its variable. Nothing counts towards the cap then."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/variables/gov/hmrc/high_value_council_tax_surcharge_deferral_eligible.py"
 function = "surcharge_abolished"
 finding = "system.get_variable(SURCHARGE)"
@@ -980,6 +1307,13 @@ path = "policyengine_uk/variables/gov/hmrc/pensions/low_earners_pension_payment.
 function = "tax_reductions"
 finding = "person.simulation.tax_benefit_system.parameters"
 reason = "It also runs in the branches that work tax out again, where no parameters argument is passed on. It reads the simulation's own parameters, reforms included."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/household_subset.py"
+function = "household_subset"
+finding = "source.branches"
+reason = "Detach restricted current-law baselines from their temporary owners so the retained September calculations can still read their household membership."
 
 [[include.exception]]
 rule = "core.formulas.stored-values"
@@ -999,15 +1333,8 @@ reason = "Shared helper. It frees the arrays of a branch that nothing reads any 
 rule = "core.formulas.state-outside-values"
 path = "policyengine_uk/utils/household_subset.py"
 function = "release_branch"
-finding = "branch._model_values"
-reason = "Shared helper. It frees the arrays of a branch that nothing reads any more, which core keeps until the outermost calculation ends."
-
-[[include.exception]]
-rule = "core.formulas.state-outside-values"
-path = "policyengine_uk/utils/household_subset.py"
-function = "release_branch"
-finding = "branch.__dict__.pop(WHOLE_POPULATION, None)"
-reason = "Shared helper. It drops the branch's link to the whole population, so that those arrays can be freed too."
+finding = "branch.__dict__.pop(name, None)"
+reason = "Shared helper. It drops what the branch records beside its values, such as its link to the whole population, so that those arrays can be freed too."
 
 [[include.exception]]
 rule = "core.formulas.formula-functions"
@@ -1038,6 +1365,20 @@ finding = "branch.tax_benefit_system.get_variable(variable)"
 reason = "Shared helper of the same two comparisons. It asks whether a measurement has already neutralised the response, because a neutralised variable takes no input."
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/attendance_allowance.py"
+function = "attendance_allowance.formula"
+finding = "person.entity.get_variable('attendance_allowance_weeks')"
+reason = "Read the input's default so a person who leaves weeks blank keeps the annual exclusion rule even when another person enters weeks. Zero and negative counts such as -1 must give no payment."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/variables/gov/dwp/attendance_allowance_for_annual_tests.py"
+function = "attendance_allowance_for_annual_tests.formula"
+finding = "person.entity.get_variable('attendance_allowance_weeks')"
+reason = "Use the same per-person omission value as the award so blank weeks preserve receipt and explicit counts of 26 or less do not qualify."
+
+[[include.exception]]
 rule = "core.formulas.stores-values"
 path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_allowance.py"
 function = "with_route"
@@ -1057,6 +1398,13 @@ path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/uses_property_a
 function = "compared_gift_aid_charge"
 finding = "formula(person, period, system.parameters, homes & weighed)"
 reason = "Shared helper of the Marriage Allowance and property allowance comparisons. It asks the charge's own formula for the donors whose charge can change the choice, in the comparison's branch. Reading the variable would need a branch of its own for them in each comparison."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/utils/tax_credit_claims.py"
+function = "entered_above"
+finding = "population.get_holder(name).get_array(period, population.simulation.branch_name)"
+reason = "Only rows supplied for the claim year count. Calculating Universal Credit here would depend on the claim being decided and could turn a calculated award into claim evidence."
 
 [[include.exception]]
 rule = "core.formulas.parameters-argument"
@@ -1429,7 +1777,7 @@ until = "Core adds listed amounts in exact pence while preserving its entity and
 rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/utils/income_tax.py"
 function = "starting_rate_limit_used_by_relief_at_source"
-finding = "person.simulation.tax_benefit_system.parameters(str(period))"
+finding = "person.simulation.tax_benefit_system.parameters(period.start)"
 reason = "It is called with a person and a period, from formulas that differ in their arguments, so it takes the parameters from the simulation."
 until = "Every formula that calls it passes its parameters"
 
@@ -1499,18 +1847,34 @@ until = "Core has a public branch that holds chosen households, and this read us
 
 [[include.exception]]
 rule = "core.formulas.branches"
-path = "policyengine_uk/variables/gov/dwp/pension_credit/guarantee_credit/minimum_guarantee/additional/housing_costs_minimum_guarantee_addition.py"
-function = "housing_costs_minimum_guarantee_addition.formula"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/guarantee_credit/minimum_guarantee/additional/pension_credit_housing_costs_deduction.py"
+function = "owner_deductions"
 finding = "benunit.simulation.temporary_branch('pc_non_dependants')"
 reason = "The deductions depend on other families' benefit awards, and those awards can read this addition. It works them out as if nobody had the addition, so that the calculation doesn't come back to itself."
 until = "Core has a public call that works out a variable again with another input changed"
 
 [[include.exception]]
 rule = "core.formulas.stores-values"
-path = "policyengine_uk/variables/gov/dwp/pension_credit/guarantee_credit/minimum_guarantee/additional/housing_costs_minimum_guarantee_addition.py"
-function = "housing_costs_minimum_guarantee_addition.formula"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/guarantee_credit/minimum_guarantee/additional/pension_credit_housing_costs_deduction.py"
+function = "owner_deductions"
 finding = "branch.set_input('housing_costs_minimum_guarantee_addition', period, np.zeros(benunit.count))"
 reason = "It sets the addition to zero in that temporary branch only, before it works out the other families' awards."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/support_for_mortgage_interest/pension_credit_loan_deduction.py"
+function = "deduction_shares"
+finding = "benunit.simulation.temporary_branch('pc_before_housing')"
+reason = "Regulation 11 needs income above the guarantee, which itself depends on the loan share under regulation 14. The branch isolates the guarantee before housing costs."
+until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/dwp/support_for_mortgage_interest/pension_credit_loan_deduction.py"
+function = "deduction_shares"
+finding = "branch.set_input('housing_costs_minimum_guarantee_addition', period, result)"
+reason = "Only the temporary branch gets zero housing costs. The formula then adds the housing addition back as the loan share changes."
 until = "Core has a public call that works out a variable again with another input changed"
 
 [[include.exception]]
@@ -1532,10 +1896,26 @@ until = "Core has a public branch that holds chosen households, and this read us
 [[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/utils/household_subset.py"
-function = "_restricted_branch"
+function = "_baseline_of"
 finding = "getattr(simulation, 'baseline', None)"
-reason = "The branch it makes needs a current-law simulation that holds the same households."
+reason = "It finds the current-law simulation, from which the subset makes a branch that holds the same households."
 until = "Core has a public branch that holds chosen households, and this read uses it (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_restricted_branch"
+finding = "branch.__dict__['_supplied_current_law']"
+reason = "Current-law values that a caller supplied belong to all of the simulation's people, not to those in the branch."
+until = "Core has a public branch that holds chosen households, and gives it its current law (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/hmrc/income_tax/allowances/makes_marriage_allowance_election.py"
+function = "copies_for"
+finding = "person.simulation.get_array(RECEIPT, period)"
+reason = "The cases of a choice share one calculation only where the simulation stores no Marriage Allowance receipt. A stored one changes how many calculations the choice takes, not the choice."
+until = "The case with no election can take a stored receipt in the same calculation as the others"
 
 [[include.exception]]
 rule = "core.formulas.dated-parameters"
@@ -1549,7 +1929,7 @@ until = "The protected amount for a later year is a parameter that Core projects
 rule = "core.formulas.growth"
 path = "policyengine_uk/scenarios/uc_reform.py"
 function = "_protected_existing_health_element_monthly"
-finding = "previous * (index(f'{year}-{FISCAL_YEAR_SAMPLE_DATE}') / index(f'{year - 1}-{FISCAL_YEAR_SAMPLE_DATE}'))"
+finding = "amount * (index(f'{later}-{FISCAL_YEAR_SAMPLE_DATE}') / index(f'{later - 1}-{FISCAL_YEAR_SAMPLE_DATE}'))"
 reason = "From 2030-31 the protected amount grows from the year before with the index of the element."
 until = "The protected amount for a later year is a parameter that Core projects"
 
@@ -1658,6 +2038,14 @@ reason = "It empties a branch that no formula reads any more, so its arrays don'
 until = "Core frees the arrays of a dropped branch itself"
 
 [[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_restrict"
+finding = "branch._childcare_pennies"
+reason = "The exact pennies of large entries are recorded by person. The branch holds fewer people, so its record is numbered by the people that it holds."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/reforms/cps/marriage_tax_reforms.py"
 function = "create_expanded_ma_reform.meets_expanded_ma_conditions.formula"
@@ -1753,3 +2141,624 @@ function = "income_with_reported_esa"
 finding = "branch.set_input('esa_contrib_use_assessed_award', period, benunit.members.filled_array(False))"
 reason = "It switches the calculated award off in that branch only. It works out a family's income again with the reported Employment and Support Allowance, where a calculated award applies and last year's income isn't entered. The allowance also decides which carer benefits are paid."
 until = "Core has a public call that works out a variable again with another input changed"
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_uk/utils/uc_work_related_requirements.py"
+function = "may_be_carer_after_pregnancy"
+finding = "person.simulation.tax_benefit_system.get_variable(pregnancy)"
+reason = "A reform's formula can answer false for the award year. The value alone cannot distinguish that answer from the default for a missing entry, which leaves the earlier pregnancy relevant."
+
+# --- Core's shared usage rules -------------------------------------------------
+#
+# How this package uses policyengine-core. The rows below name each method of
+# core's classes that this package still replaces, with what it does and what
+# ends it. A row goes together with its replacement, and a pull request can't
+# raise their number, also not with a new row. No row is needed for the private
+# names that main already uses. A pull request that uses more of them needs one
+# for each new use. core.usage.deprecated-names is left out for now.
+
+[[include]]
+package = "policyengine_uk"
+check = "check-usage"
+rules = [
+  "core.usage.replaced-methods",
+  "core.usage.swapped-functions",
+  "core.usage.private-names",
+]
+[[include.ci]]
+workflow = ".github/workflows/pr_code_changes.yaml"
+job = "Lint"
+invocation = "policyengine-core check-usage"
+
+# Comparing a simulation's entries with those of current law.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/current_law.py"
+function = "_inputs"
+finding = "simulation._user_input_keys"
+reason = "Core records there which values are entries and has no public way to list them."
+until = "Core lists the entries of a simulation."
+
+# Recording which entries hold a fraction of a penny.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/entered_fractions.py"
+finding = "from policyengine_core.simulations._builder_entities import _buffer_period"
+reason = "It records an entry under the period that core stores it for."
+until = "Core says which period it stores an entry for."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/entered_fractions.py"
+finding = "from policyengine_core.simulations._builder_entities import _input_key"
+reason = "A year can be entered in several ways. Core makes one key of them, and the record has to use the same key."
+until = "Core says which period it stores an entry for."
+
+# Holding some of the households, once or several times, in a branch.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_can_restrict"
+finding = "holder._disk_storage"
+reason = "Values that core keeps on disk can't be picked out by household, so the comparison then uses the whole simulation. Core has no public way to ask."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_can_restrict"
+finding = "holder._memory_storage"
+reason = "It checks that every stored value has one entry for each person, family or household before it picks some of them out."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_can_restrict"
+finding = "holder._memory_storage._arrays"
+reason = "It checks that every stored value has one entry for each person, family or household before it picks some of them out."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_can_restrict"
+finding = "population._holders"
+reason = "It looks at the variables that already have values. The public call would make a holder for each variable it is asked about."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_restrict"
+finding = "storage._shared"
+reason = "Core records there which values a branch still shares with its parent. Only those are copied at the first read, so all others are picked out at once."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/household_subset.py"
+function = "_restricted_branch"
+finding = "branch.__dict__['_supplied_current_law']"
+reason = "Current-law values that a caller supplied belong to all of the simulation's people, not to those in the branch. Core would tell them apart by their number alone."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "branch.__dict__.pop(name, None)"
+reason = "It drops what a branch that nothing reads any more records beside its values, so that those arrays can be freed. Core keeps the branch until the outermost calculation ends."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "population._members_position"
+reason = "It frees the order of the members of a branch that nothing reads any more."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "population._members_role"
+reason = "It frees the roles of the members of a branch that nothing reads any more."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/household_subset.py"
+function = "release_branch"
+finding = "population._ordered_members_map"
+reason = "It frees the order of the members of a branch that nothing reads any more."
+until = "Core has a public branch that holds chosen households (https://github.com/PolicyEngine/policyengine-uk/issues/3450)."
+
+# Building the tax-benefit system faster.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/tax_benefit_system.py"
+finding = "from policyengine_core.simulations._parameter_trees import _garbage_collection_paused"
+reason = "Projecting the charge of every council makes many objects while the whole parameter tree is in use. Core's pause of the garbage collection makes building the system about a third faster."
+until = "Core has a public way to pause the garbage collection."
+
+# Building the tax-benefit system, and its old and removed parameter paths.
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/tax_benefit_system.py"
+function = "CountryTaxBenefitSystem.__init__"
+finding = "TaxBenefitSystem.__init__"
+reason = "It loads the variables, processes the parameters or copies ones that are already processed, adds the growth series of capital gains, and sets up the records that a rebuild of the parameters reads."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter.__init__"
+finding = "Parameter.__init__"
+reason = "It stands at an old National Insurance path. It holds the path of the threshold or rate that the old path means now, and no values of its own."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter._get_at_instant"
+finding = "Parameter._get_at_instant"
+reason = "It reads the threshold or rate that the old path means now."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter.clone"
+finding = "Parameter.clone"
+reason = "It gives an ordinary parameter with the old name and a copy of the values, because this class has no values without the tree it belongs to."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter.mark_as_modified"
+finding = "Parameter.mark_as_modified"
+reason = "It marks the threshold or rate that the old path means now as changed."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter.update"
+finding = "Parameter.update"
+reason = "It changes the threshold or rate that the old path means now, so that a saved reform with the old path still works."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "LegacyNIParameter.values_list"
+finding = "Parameter.values_list"
+reason = "It reads and replaces the dated values of the threshold or rate that the old path means now."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "NICompatibilityNode._get_at_instant"
+finding = "ParameterNode._get_at_instant"
+reason = "It works out its values for a date again on each read. Core does that itself after every change to the parameters since 3.55.0."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "NICompatibilityNode.clone"
+finding = "ParameterNode.clone"
+reason = "It gives the copy old paths of its own, which read the copy's thresholds and rates."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "NICompatibilityNode.get_descendants"
+finding = "ParameterNode.get_descendants"
+reason = "It lists each old path as a parameter that isn't for households or the economy, so that an app doesn't offer the same threshold or rate twice."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/ni_parameter_scales.py"
+function = "NIParameterScale._get_at_instant"
+finding = "ParameterScale._get_at_instant"
+reason = "It refuses a first band that isn't zero, leaves out a band that ends where it starts, and keeps every band's threshold and rate with the result."
+until = "Formulas read each band from `brackets`, which core's scale gives for a date since 3.57.0, and this package checks the first band when a reform is applied (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/parameters.py"
+function = "RemovedParameterAtInstant.__getitem__"
+finding = "ParameterNodeAtInstant.__getitem__"
+reason = "It raises an error that says what replaces the removed parameter, when a formula looks something up in it."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/parameters.py"
+function = "RemovedParameterNode._get_at_instant"
+finding = "ParameterNode._get_at_instant"
+reason = "It gives a removed parameter without children a value that raises an error when it is used, which says what replaces the parameter."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/utils/parameters.py"
+function = "RemovedParameterRoot.get_child"
+finding = "ParameterNode.get_child"
+reason = "It refuses the path of a removed parameter and says what replaces it, and finds an old National Insurance path under its present one."
+until = "This package declares its folders, the steps that process its parameters, and its old and removed parameter paths, and core does the rest (https://github.com/PolicyEngine/policyengine-uk/issues/3852)."
+
+# Changing a system after it is built.
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/tax_benefit_system.py"
+function = "CountryTaxBenefitSystem.apply_reform_set"
+finding = "TaxBenefitSystem.apply_reform_set"
+reason = "It refuses a dictionary of changes, or a reform class that core makes from one, that names a removed parameter, before any part of it applies. A reform written in code stops only when it reaches the removed parameter."
+until = "Core checks a whole reform before it applies any part of it, applies it once, and calculates again what depends on it (https://github.com/PolicyEngine/policyengine-uk/issues/3853)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/tax_benefit_system.py"
+function = "CountryTaxBenefitSystem.clone"
+finding = "TaxBenefitSystem.clone"
+reason = "It gives a copied system its own copy of each `adds` or `subtracts` list that a switched-on contributed reform has replaced with a formula, because core's copy of a variable shares these lists with the original. Other lists stay shared."
+until = "Core's copy of a variable copies these lists too, with their type and attributes, as `copy.copy` does (https://github.com/PolicyEngine/policyengine-uk/issues/3997)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/tax_benefit_system.py"
+function = "CountryTaxBenefitSystem.modify_parameters"
+finding = "TaxBenefitSystem.modify_parameters"
+reason = "It refuses a dictionary of changes that names a removed parameter, before any of them applies."
+until = "Core checks a whole reform before it applies any part of it, applies it once, and calculates again what depends on it (https://github.com/PolicyEngine/policyengine-uk/issues/3853)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/tax_benefit_system.py"
+function = "CountryTaxBenefitSystem.neutralize_variable"
+finding = "TaxBenefitSystem.neutralize_variable"
+reason = "It also neutralizes the claimant's and partner's part of a benefit award, and records which variable each neutralized one took the place of."
+until = "This package declares which variables are parts of another one, and core neutralizes the parts too and records which variable each one took the place of (https://github.com/PolicyEngine/policyengine-uk/issues/3853)."
+
+# Building a simulation, its inputs and its results.
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.__init__"
+finding = "Simulation.__init__"
+reason = "It builds the simulation without core's constructor. It applies a scenario before or after the data loads, builds from a situation or a dataset, installs the reforms that parameters switch on, stores which Universal Credit claimants count as new from 2026 and adds the formula that pays new and earlier claimants their health element, moves inputs, and builds the current-law simulation to compare with."
+until = "Core's own constructor and dataset loading build the simulation, core applies the input moves that this package declares, applies the reforms that parameters switch on and compares with current law itself, formulas in this package work out which Universal Credit claimants count as new, and callers pass a scenario and a capital gains projection in a form that core's constructor takes (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._calculate"
+finding = "Simulation._calculate"
+reason = "It keeps a dataset's bereavement support at the same amount in later years, where the dataset also supplies the inputs that split it. Core would raise it with prices."
+until = "Formulas in this package give these values, and core grows the latest input where a formula gives none (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._invalidate_all_caches"
+finding = "Simulation._invalidate_all_caches"
+reason = "It also drops the stored decisions on how State Pensions are split, and the records of capital gains inputs that took their default."
+until = "Core's record of the inputs covers where capital gains came from, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._run_formula"
+finding = "Simulation._run_formula"
+reason = "It gives a fact about one year for that year only, and grows household totals that a dataset stores, totals for the UK in data without weights, and savings interest in older data."
+until = "Formulas in this package give these values, and core grows the latest input where a formula gives none (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._user_input_keys"
+finding = "Simulation._user_input_keys"
+reason = "It makes core's record of the inputs one that also reports each input as it is stored. This follows what a reform stores and where capital gains inputs came from, marks whose amount lost a fraction of a penny, and forgets which people or families a situation left out once a whole array replaces them."
+until = "Core's record of the inputs covers where capital gains came from and which people or families a situation gives no value for, core adds the inputs that a reform sets to `input_variables`, the amounts that the Marriage Allowance test reads are stored with fifteen digits, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.apply_reform"
+finding = "Simulation.apply_reform"
+reason = "It refuses a reform that names a removed parameter, lets a reform set this simulation's inputs and records them, brings the growth series of capital gains up to date, installs the contributed reforms that the reform switches on, except those that set inputs, passes a sum that a reform class states on to the formulas that a switched-on reform installed, keeps a State Pension split that the reform abolishes out of the saved dataset, and marks the simulation as changed from current law."
+until = "Core refuses a removed parameter in a reform, applies the reforms that parameters switch on, links the system to the simulation that a reform is applied to, adds the inputs that a reform sets to `input_variables`, calculates again what depends on the reform and compares with current law itself, and the code that saves a dataset leaves out an abolished State Pension split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.build_from_dataset"
+finding = "Simulation.build_from_dataset"
+reason = "It checks the identifiers and periods of a dataset in core's format, puts the values in the order of the groups, extends the data to later years, and builds the simulation from the result. It reads what the dataset declares about its savings income, ISA interest and energy prices, and records which years' capital gains were projected."
+until = "Core's own dataset loading checks the data, puts it in order, extends it to later years as the dataset declares and keeps what it declares, and core's record of the inputs covers where capital gains came from (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.build_from_populations"
+finding = "Simulation.build_from_populations"
+reason = "It copies populations that belong to another simulation, drops calculated values of the replaced ones, and keeps only the records of inputs that the new ones hold."
+until = "Core copies populations that belong to another simulation and drops what was calculated for the replaced ones, its record of the inputs covers where capital gains came from and which values are the model's own, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.calculate"
+finding = "Simulation.calculate"
+reason = "It gives the names of categories, drops calculated values after an input changed, forgets the record of a supplied input whose value is gone, installs reforms that a scenario or a reform has switched on, and checks the periods of Universal Credit reclaims, the stored random draws and the years that a capital gains projection covers. It records whether a calculated capital gains amount was projected, warns when the projection wasn't applied, and counts the calculation as running, so that no stored draw is set during it."
+until = "Settings say that results give the names of categories, which periods a variable and a parameter accept, how a stored random draw can be read, and that it can't change during a calculation, core applies the reforms that parameters switch on, forgets the record of an input together with its value and records where calculated capital gains came from, this package warns about an unused projection outside `calculate`, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.calculate_add"
+finding = "Simulation.calculate_add"
+reason = "It refuses a sum of stored random draws and a period that a Universal Credit reclaim can't have, and counts the calculation as running, so that no stored draw is set during it."
+until = "Settings say which periods a variable accepts, how a stored random draw can be read, and that it can't change during a calculation (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.calculate_divide"
+finding = "Simulation.calculate_divide"
+reason = "It refuses a part of a stored random draw, and counts the calculation as running, so that no stored draw is set during it."
+until = "Settings say how a stored random draw can be read, and that it can't change during a calculation (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.calculate_output"
+finding = "Simulation.calculate_output"
+reason = "It refuses a stored random draw, and counts the calculation as running, so that no stored draw is set during it."
+until = "Settings say how a stored random draw can be read, and that it can't change during a calculation (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.clone"
+finding = "Simulation.clone"
+reason = "It installs reforms that a scenario or a reform has switched on, and gives the copy its own records of the model's own values, of where capital gains came from, of how the dataset's savings income grows, and of the reform changes that the constructor wrote. It leaves out the branches that this simulation keeps for its formulas to share."
+until = "Core's own constructor builds the simulation, core keeps with a simulation what its dataset declares, which values are the model's own and where capital gains came from, and applies the reforms that parameters switch on, and this package no longer keeps on the simulation the branches that its formulas share, or which warnings about an ignored State Pension split it has given (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.delete_arrays"
+finding = "Simulation.delete_arrays"
+reason = "It drops the records of an input whose value is gone, and has the calculated values dropped before the next calculation when an input was deleted."
+until = "Core's record of the inputs covers where capital gains came from and which values are the model's own, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.drop_computed_arrays"
+finding = "Simulation.drop_computed_arrays"
+reason = "It also drops the stored decisions on how State Pensions are split and the records of capital gains inputs that took their default, and marks the simulation as changed from current law."
+until = "Core's record of the inputs covers where capital gains came from, core compares with current law itself, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.get_array"
+finding = "Simulation.get_array"
+reason = "It refuses a period that doesn't start on the first of a month for the variables of a Universal Credit reclaim, because core would read that month's value."
+until = "Settings say which periods a variable accepts (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.set_input"
+finding = "Simulation.set_input"
+reason = "It checks inputs of Universal Credit reclaims, stored random draws and student loan take-up, records the value as supplied, notes whose amount lost a fraction of a penny when it was stored, which the Marriage Allowance test reads, has the values calculated from it dropped, and gives the simulation its identifiers for an earlier year."
+until = "Settings say which values and periods an input accepts and when it can change, core's record of the inputs covers which values are the model's own, core gives a simulation its identifiers for earlier years too, the amounts that the Marriage Allowance test reads are stored with fifteen digits, and this package no longer stores on the simulation how State Pensions are split (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.subsample"
+finding = "Simulation.subsample"
+reason = "It draws households by their weight, keeps every supplied value and its record, keeps the total of the weights, and takes the same households in the current-law simulation."
+until = "Core's own sampling does this (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.to_input_dataframe"
+finding = "Simulation.to_input_dataframe"
+reason = "It exports the supplied inputs without the model's own values, gives the identifiers for each year, and adds what the dataset declared about savings income. When calculated values are exported too, it first works out the missing parts of a State Pension."
+until = "Core's own export gives the inputs, and a separate function in this package adds what only this package needs (https://github.com/PolicyEngine/policyengine-uk/issues/3854)."
+
+# The warning about missing take-up inputs, and the order of `calculate`'s arguments.
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/microsimulation.py"
+function = "Microsimulation.__init__"
+finding = "Simulation.__init__"
+reason = "It warns when a dataset doesn't supply an input that says whether someone would claim a benefit, because everyone then counts as claiming it."
+until = "An input declares that survey data must supply it, core gives the warning, and callers no longer pass `warn_on_missing_takeup_inputs` (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/microsimulation.py"
+function = "Microsimulation.calculate"
+finding = "Microsimulation.calculate"
+reason = "It takes the arguments in this package's order, and still accepts `unweighted=True`, with a deprecation warning. Core's method gives the weights."
+until = "Callers pass `use_weights` in place of `unweighted`, and name the arguments whose order differs from core's (https://github.com/PolicyEngine/policyengine-uk/issues/3855)."
+
+# The capital gains projection.
+
+[[include.exception]]
+rule = "core.usage.replaced-methods"
+path = "policyengine_uk/data/capital_gains_projection.py"
+function = "_CapitalGainsProjectionParameter.update"
+finding = "Parameter.update"
+reason = "It refuses every direct change to the growth or the index of capital gains, also one that changes both, and names the `capital_gains_projection` argument as the way to change them, because the two have to change together."
+until = "Core works the index out again from the growth after a reform changes the growth, or lets a parameter refuse a change with its own message (https://github.com/PolicyEngine/policyengine-uk/issues/3856)."
+
+# Working out an omitted input for each household by itself.
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "self._fast_cache"
+reason = "The value it returns is the variable's value, so later reads of the period have to find it where core keeps calculated values."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "self._may_keep"
+reason = "Core decides there whether a value may be kept, for example inside a loop of formulas. This value has to follow the same decision."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._run_formula"
+finding = "super()._run_formula"
+reason = "It runs the formula once for each set of entries that the households gave, so it calls core's own method."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "getattr(self, '_fast_cache', None)"
+reason = "It returns the value that core kept for the period, as core does."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "hasattr(self, '_fast_cache')"
+reason = "Core has no place for kept values where a simulation turns it off."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "holder._record_store"
+reason = "Core numbers each stored value, so that a later input drops what was worked out from an earlier one. This value needs a number too."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "population._holders"
+reason = "It asks whether the variable has a holder. The public call would make one."
+until = "Core lists the variables that a population holds."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation._value_with_unrelated_rows"
+finding = "self._calculation_start"
+reason = "It tells core that a calculation starts, so that core can decide afterwards whether to keep the value."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/simulation.py"
+function = "Simulation.build_from_populations"
+finding = "population._holders"
+reason = "It looks which inputs the new populations hold, without making a holder for each variable."
+until = "Core lists the variables that a population holds."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/supplied_inputs.py"
+function = "_supplied_in_store"
+finding = "getattr(simulation, '_user_input_keys', None)"
+reason = "Core records there which values are inputs and has no public way to ask."
+until = "Core says whether a stored value is an input."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+finding = "from policyengine_core.simulations.simulation import _latest_input_key"
+reason = "It carries an earlier input forward by core's own order of periods, so that a household alone and a household beside others take the same one."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "_formula_value"
+finding = "simulation._cast_formula_result"
+reason = "A value worked out for some households takes the type that core gives a formula's result."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "_value_without_input"
+finding = "simulation._cast_formula_result"
+reason = "A value worked out for some households takes the type that core gives a formula's result."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "_value_without_input"
+finding = "simulation._check_for_cycle"
+reason = "It runs a variable's formula beside an entry of it. Core's check against endless loops has to see that run."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "_value_without_input"
+finding = "simulation._run_formula"
+reason = "It runs a variable's formula beside an entry of it, for the households without the entry."
+until = "Core works out an input that a household left out from that household alone (https://github.com/PolicyEngine/policyengine-uk/issues/3350)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "before_move"
+finding = "simulation.get_variable_population(donor)._holders"
+reason = "It asks whether the variable has a holder. The public call would make one."
+until = "Core lists the variables that a population holds."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "omissions_by_id"
+finding = "population._holders"
+reason = "It copies the record of omitted rows for the variables that have one, without making a holder for each variable."
+until = "Core lists the variables that a population holds."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_uk/utils/unrelated_inputs.py"
+function = "unrelated_rows"
+finding = "holder._branch_storing"
+reason = "The record of omitted rows belongs to the branch that stores the value, which core finds."
+until = "Core says which branch a value is stored in."

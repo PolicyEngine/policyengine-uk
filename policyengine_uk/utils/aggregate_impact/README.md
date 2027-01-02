@@ -14,18 +14,43 @@ The report covers:
 - the standard reform costings.
 
 The `Aggregate impact` workflow (`.github/workflows/aggregate-impact.yaml`)
-runs it on every pull request and keeps one comment on the PR up to date.
+runs on relevant pull requests within the repository and keeps one comment
+on the PR up to date. A draft has no report: marking it ready starts one. To
+measure a draft, start the workflow by hand on its branch, with the main commit
+that the branch contains as the base. The result is then in the run's summary,
+not in a comment:
+
+```bash
+gh workflow run aggregate-impact.yaml --ref my-branch \
+    -f base="$(git merge-base origin/main my-branch)"
+```
 
 ## Data protection
 
 The certified dataset is licensed survey microdata. Only aggregates may be
-published: `result.json`, the comment and the comparison summary. `measure`
-also writes household-level detail for the decile comparison to
-`private/households.npz`. Never upload, attach, commit or share anything
-under `private/`, and never put the dataset in a shared cache. The workflow
-measures both sides in one job so that this detail stays on the runner, and
-`test_aggregate_impact_workflow.py` fails if the workflow could publish it.
-Check details give counts and weighted totals, never one household's value.
+published. Never upload, attach, commit or share anything under `private/`,
+and never put the dataset in a shared cache.
+
+CI measures two parts, each in shares, one runner per share, and each
+runner measures base and head together. Every reforms share measures every
+year, so the records needed to protect small cells stay local.
+
+- `model` shares run the counted-once check, each for every sixth component.
+  The first also measures the yearly figures, matches households for deciles
+  and deletes both `private/households.npz` files; the others write none.
+  Each sends `base/result.json` and `head/result.json`, and the first also
+  `deciles.json` (only the public rows and notes).
+- `reforms` shares cost a fifth of the reforms each; the first also rebuilds
+  the baseline. They keep baseline records in memory and write only
+  `base/result.json` and `head/result.json`.
+- `Aggregate impact` joins each side, compares the results and updates the PR
+  comment. It needs no survey token. The report contains the two joined
+  results, `comment.md` and `summary.json`.
+
+A pull request that changes only files under `policyengine_uk/tests/`, other
+than the dataset pin `certified_dataset.yaml`, starts no run.
+
+`test_aggregate_impact_workflow.py` checks these limits.
 
 Small cells (`privacy.py`):
 
@@ -54,6 +79,59 @@ uv run python -m policyengine_uk.utils.aggregate_impact compare \
 writes `result.json` (figures, checks, provenance) and
 `private/households.npz` (household detail for the decile comparison). If it crashes, it still writes a
 `result.json` recording the crash, so the comparison can report it.
+
+### Running in parts and shares
+
+For each checkout, use the same measurement arguments on every runner,
+including `--git-sha "$(git rev-parse HEAD)"`. Add `--part model` or
+`--part reforms` and use separate output directories. Both parts load the
+full reform definitions. Without `--part` the single run above is unchanged.
+
+Add `--share K/N` to measure share K of N of a part (`measure.share_items`):
+
+- `--part model --share K/N` checks every N-th of the partition's components
+  from the K-th. The components that cost most sit together in the
+  partition, so every N-th spreads them over the shares. Only share 1
+  measures the yearly figures and writes household detail.
+- `--part reforms --share K/N` costs the K-th of N runs of consecutive
+  standard reforms. Only share 1 checks the rebuilt baseline.
+
+A share of more than one leaves out the checks that read the whole part: the
+counted-once checks, which reforms ran and whether the model stayed the same.
+No part checks whether every figure is finite. `join` records them all, in
+the order one whole measurement records them.
+
+Run the first command on the model runner before deleting household detail.
+Transfer only the files listed above. On the report runner, join both sides
+before comparing them.
+
+```bash
+python -m aggregate_impact deciles --base model-1/base --head model-1/head --out model-1/deciles.json
+
+for side in base head; do
+    python -m aggregate_impact join --label "$side" \
+        --model "model-1/$side" --model "model-2/$side" \
+        --reforms "reforms-1/$side" --out "report/$side"
+done
+python -m aggregate_impact compare --base report/base --head report/head \
+    --deciles model-1/deciles.json --markdown report/comment.md --summary report/summary.json
+```
+
+These commands assume the copied tool is on `PYTHONPATH` as `aggregate_impact`.
+The join requires the same commit, verified dataset, tool, definitions,
+partition, model fingerprint and installed packages. Yearly figures must
+agree within a relative tolerance of 1e-9 and suppress the same years.
+A failure in either copy of a check survives the join. Missing, duplicate,
+crashed or inconsistent parts or shares produce a crash result for the
+comparison. Each share records which items it measured, of which list, so
+the join checks that the shares cover each component and reform exactly once.
+
+The joined timings use the first model runner's yearly times, and the
+counted-once and costing times summed over the shares. `timings.part_totals`
+gives each part's time summed over its shares, and `timings.total` their
+sum, which includes the repeated yearly work.
+
+### Measuring an older checkout
 
 To measure an older checkout with this version of the tool, copy this
 directory under another name and run it in that checkout's environment, as CI

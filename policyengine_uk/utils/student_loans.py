@@ -4,11 +4,14 @@ import numpy as np
 from policyengine_core.model_api import MONTHS_IN_YEAR, max_, min_, where
 
 from policyengine_uk.utils.single_precision import whole_pence
+from policyengine_uk.utils.supplied_inputs import replaces_definition
+from policyengine_uk.variables.gov.hmrc.national_insurance.class_1.ni_class_1_income import (
+    ni_class_1_income,
+)
 
 # Reg. 29(5): income charged neither by ITEPA 2003 (pay, pensions and benefits)
-# nor as trading profits (ITTOIA 2005 Part 2), and jobseeker's allowance. The
-# model can't tell furnished holiday lets, which were earned until 2024-25, from
-# other lets.
+# nor as trading profits (ITTOIA 2005 Part 2), and jobseeker's allowance.
+# The unanswered Plan 2 estimate keeps the original list, including all rent.
 UNEARNED_INCOME = (
     "taxable_property_income",
     "taxable_savings_interest_income",
@@ -72,8 +75,20 @@ def tax_return_income(person, period, parameters, pence):
         person("benefits_in_kind", period),
     )
     unearned = [person(name, period) for name in UNEARNED_INCOME]
+    unearned_pence = sum(pence(amount) for amount in unearned)
+    if period.start.year < 2025:
+        # Reg. 29(5)(b): the UK profit is already in net income. ITA 2007
+        # s. 127(2) ceased to apply in 2025-26 (FA 2025 Sch. 5 paras 3, 12).
+        # Convert each amount before subtraction to preserve penny boundaries.
+        index = UNEARNED_INCOME.index("taxable_property_income")
+        qualifying = min_(
+            max_(0, unearned[index]),
+            max_(0, person("uk_furnished_holiday_let_profit", period)),
+        )
+        unearned_pence = unearned_pence - pence(qualifying)
+        unearned[index] = unearned[index] - qualifying
     limit = parameters(period).gov.hmrc.student_loans.unearned_income_limit
-    over_limit = sum(pence(amount) for amount in unearned) > whole_pence(limit)
+    over_limit = unearned_pence > whole_pence(limit)
     left_out = where(over_limit, 0, sum(unearned))
     left_out += sum(person(name, period) for name in BENEFITS_NEVER_COUNTED)
     left_out += person("pension_contributions_relief", period)
@@ -102,13 +117,21 @@ def interest_income_without_an_answer(person, period, parameters, pence):
     )
 
 
-def payroll_repayment(rate, earnings, threshold):
+def payroll_repayment(rate, person, period, threshold):
     """A year of monthly deductions from equal pay, each cut to a whole pound.
 
     SI 2009/470 reg. 44: the rate applies to the month's earnings over a
     twelfth of the threshold, and "the pence are to be ignored".
     """
-    excess = max_(0, whole_pence(earnings) - whole_pence(threshold)) / 100
+    # The stored Class 1 sum can lose a penny at a whole-pound deduction.
+    # Keep a supplied or reformed total in place of the usual components.
+    if replaces_definition(person, ni_class_1_income, period):
+        earnings = whole_pence(person("ni_class_1_income", period))
+    else:
+        earnings = sum(
+            whole_pence(person(name, period)) for name in ni_class_1_income.adds
+        )
+    excess = max_(0, earnings - whole_pence(threshold)) / 100
     # The rate is stored in 32 bits, and a deduction of exactly £30 must not come
     # out a hair under it. A penny more pay a year moves a month's deduction by at
     # least 50 times the tolerance.

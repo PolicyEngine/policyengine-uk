@@ -169,7 +169,12 @@ def convert_to_fiscal_year_parameters(parameters):
     entries before 2015.
     """
     planned = []
+    dated_scales = []
     for param in canonical_descendants(parameters):
+        if isinstance(param, ParameterScale) and param.metadata.get(
+            "retain_dated_scale"
+        ):
+            dated_scales.append(param)
         if not isinstance(param, Parameter):
             continue
         if (param.metadata or {}).get("preserve_calendar_dates", False):
@@ -194,6 +199,11 @@ def convert_to_fiscal_year_parameters(parameters):
                 if october != value:
                     values.append((f"{year}-10-06", october))
         sampled.append((param, values))
+
+    # A transaction can use its effective date while ordinary annual reads
+    # of the same scale still use 30 April. Keep the projected scale intact.
+    for scale in dated_scales:
+        scale.dated_scale = scale.clone()
 
     for param, values in sampled:
         for start, value in values:

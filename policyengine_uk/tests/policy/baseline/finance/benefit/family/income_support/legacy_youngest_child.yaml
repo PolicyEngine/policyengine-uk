@@ -93,3 +93,33 @@
     youngest_child_age_for_legacy_benefits: 3
     is_lone_parent: false
     income_support_eligible: false
+
+# NI Order 2015 art 64 was not yet in force. Both children are under
+# seven, so each parent gets £73.10 x 52 (SR 2015/124 Sch 2).
+- name: NI lone parents with children aged five and six share a home in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant1:
+        age: 30
+        income_support_reported: 3801.20
+      child1:
+        age: 5
+      claimant2:
+        age: 30
+        income_support_reported: 3801.20
+      child2:
+        age: 6
+    benunits:
+      family1:
+        members: [claimant1, child1]
+      family2:
+        members: [claimant2, child2]
+    households:
+      home:
+        members: [claimant1, child1, claimant2, child2]
+        region: NORTHERN_IRELAND
+  output:
+    youngest_child_age_for_legacy_benefits: [5, 6]
+    income_support: [3801.20, 3801.20]

@@ -229,6 +229,7 @@ EARLIER = {
     "brma": ["GREATER_GLASGOW", "CARDIFF"],
     "bus_in_london_trips": [100, 0],
     "cash_isa": [1_000, 0],
+    "council_tax_reduction_liable_person": [True, False],
     "current_education": ["UPPER_SECONDARY", "TERTIARY"],
     "ni_class_4_losses_brought_forward": [1_000, 0],
     "pip_dl_category": ["ENHANCED", "NONE"],
@@ -346,6 +347,11 @@ def test_every_reader_of_earlier_supplied_inputs_is_known():
         "utils/trading_allowance.py",
         # Each year's own entries.
         "utils/entered_couples.py",
+        # Only whether a family's savings total was entered for the year itself.
+        "variables/gov/dwp/housing_benefit/housing_benefit_assessable_capital.py",
+        # Who has an entry of full-time study, this year's or the latest before.
+        "variables/gov/local_authorities/council_tax_reduction/"
+        "council_tax_reduction_joint_liability_share.py",
         # A pregnancy, only for a year without an entry of its own. Adoptions and
         # foster placements of any earlier year.
         "utils/uc_work_related_requirements.py",

@@ -1,0 +1,50 @@
+# SR 2015/124 art 16 and Sch 2 para 1(2)(d). £73.10 x 52 = £3,801.20.
+- name: Northern Ireland protects lone parents of five and six year olds in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &families
+    people:
+      parent1:
+        age: 30
+        income_support_reported: 3801.20
+      child1:
+        age: 5
+      parent2:
+        age: 30
+        income_support_reported: 3801.20
+      child2:
+        age: 6
+    benunits:
+      family1:
+        members: [parent1, child1]
+      family2:
+        members: [parent2, child2]
+    households:
+      home1:
+        members: [parent1, child1]
+        region: NORTHERN_IRELAND
+      home2:
+        members: [parent2, child2]
+        region: NORTHERN_IRELAND
+  output: &protected
+    income_support_eligible: [true, true]
+    income_support: [3801.20, 3801.20]
+    in_receipt_of_income_support_jsa_ib_or_esa_ir: [true, true]
+    housing_benefit_on_passporting_benefit: [true, true]
+
+# SR 2016/46 art 5(b). Under seven applies for most of 2016-17.
+- name: Northern Ireland retains the annual award in the change year
+  period: 2016
+  absolute_error_margin: 0.01
+  input: *families
+  output: *protected
+
+- name: Neither child is under five in Northern Ireland in 2017-18
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *families
+  output:
+    income_support_eligible: [false, false]
+    income_support: [0, 0]
+    in_receipt_of_income_support_jsa_ib_or_esa_ir: [false, false]
+    housing_benefit_on_passporting_benefit: [false, false]

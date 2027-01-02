@@ -355,3 +355,119 @@ def test_plan_2_interest_follows_the_same_income():
     assert rates[1:4] == pytest.approx(rates[0], abs=1e-8)
     assert rates[5] == pytest.approx(rates[4], abs=1e-8)
     assert rates[0] > rates[4] + 0.001
+
+
+def test_uk_holiday_let_profit_on_return():
+    """Reg. 29(4)(c), (5)(b): 9% of £32,000 less £24,990 in both cases."""
+    borrower = pay(
+        30_000,
+        age=35,
+        student_loan_plan="PLAN_1",
+        student_loan_balance=40_000,
+        files_tax_return=True,
+        property_income=2_000,
+        uk_furnished_holiday_let_profit=2_000,
+    )
+    assert repayments(
+        [borrower, dict(borrower, savings_interest_income=1_000)], 2024
+    ) == pytest.approx([630.90, 630.90], abs=0.001)
+
+
+@pytest.mark.parametrize("year, threshold", [(2024, 24_990), (2025, 26_065)])
+def test_holiday_let_and_other_unearned_income(year, threshold):
+    borrowers, expected = [], []
+    for amount in (1_999.99, 2_000, 2_000.01, 2_001):
+        for ordinary, holiday, interest in (
+            (amount, 0, 0),
+            (0, amount, 0),
+            (0, 2_000, amount),
+            (1_000, 2_000, amount - 1_000),
+        ):
+            borrowers.append(
+                pay(
+                    30_000,
+                    student_loan_plan="PLAN_1",
+                    files_tax_return=True,
+                    property_income=ordinary + holiday,
+                    uk_furnished_holiday_let_profit=holiday,
+                    savings_interest_income=interest,
+                )
+            )
+            # FA 2025 Sch. 5: from 2025-26 the whole rent is ordinary.
+            counted = holiday if year == 2024 else 0
+            other = ordinary + interest + (holiday if year == 2025 else 0)
+            if other > 2_000:
+                counted += other
+            expected.append(0.09 * (30_000 + counted - threshold))
+    assert repayments(borrowers, year) == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize("region", REGIONS)
+def test_holiday_let_plan_thresholds_and_caps(region):
+    borrowers, expected = [], []
+    for plan, threshold, rate in (
+        ("PLAN_1", 24_990, 0.09),
+        ("PLAN_2", 27_295, 0.09),
+        ("PLAN_4", 31_395, 0.09),
+        ("POSTGRADUATE", 21_000, 0.06),
+    ):
+        for excess in (-0.01, 0, 0.01, 2_000):
+            borrowers.append(
+                pay(
+                    threshold - 2_000 + excess,
+                    student_loan_plan=plan,
+                    files_tax_return=True,
+                    property_income=2_000,
+                    uk_furnished_holiday_let_profit=2_000,
+                )
+            )
+            expected.append(rate * max(0, excess))
+    # Plan 5 repayments do not start until 2026.
+    borrowers.append(dict(borrowers[-1], student_loan_plan="PLAN_5"))
+    expected.append(0)
+    for balance in (179.99, 180, 180.01):
+        borrowers.append(dict(borrowers[3], student_loan_balance=balance))
+        expected.append(min(180, balance))
+    actual = repayments(borrowers, 2024, region=region)
+    assert actual == pytest.approx(expected, abs=0.001)
+    assert np.all(actual[2:16:4] > 0)
+
+
+def test_holiday_let_profit_bounded_by_taxable_property_profit():
+    cases = [
+        pay(
+            30_000,
+            student_loan_plan="PLAN_1",
+            files_tax_return=True,
+            property_income=rent,
+            uk_furnished_holiday_let_profit=profit,
+        )
+        for rent, profit in (
+            (-500, 2_000),
+            (2_000, -1),
+            (2_000, 0),
+            (2_000, 0.01),
+            (2_000, 1_999.99),
+            (2_000, 2_000),
+            (2_000, 2_000.01),
+            (2_000, 4_000),
+        )
+    ]
+    counted = [0, 0, 0, 0.01, 1_999.99, 2_000, 2_000, 2_000]
+    assert repayments(cases, 2024) == pytest.approx(
+        [0.09 * (5_010 + amount) for amount in counted], abs=0.001
+    )
+
+
+def test_holiday_let_plan_2_interest_after_course():
+    # Reg. 21A(11): £32,000 counts just as for £32,000 of pay.
+    borrower = pay(30_000, student_loan_plan="PLAN_2", files_tax_return=True)
+    rent = dict(borrower, property_income=2_000)
+    holiday = dict(rent, uk_furnished_holiday_let_profit=2_000)
+    for answered in (False, True):
+        cases = [holiday, rent, dict(borrower, employment_income=32_000)]
+        if answered:
+            cases = [dict(case, in_plan_2_course_period=False) for case in cases]
+        rates = simulate(cases, 2018).calculate("plan_2_interest_rate", 2018)
+        assert rates[0] == pytest.approx(rates[2 if answered else 1], abs=1e-8)
+        assert rates[2] > rates[1]

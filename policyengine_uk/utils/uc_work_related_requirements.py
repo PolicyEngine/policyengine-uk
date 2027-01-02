@@ -72,19 +72,38 @@ def latest_year_true(person, name, period):
     return result
 
 
-def may_be_carer_after_pregnancy(person, period, parameters):
+def nomination_year(person, period):
+    """Latest year identifying a nominee, or zero if the choice is open.
+
+    The model infers nomination from first-year adoption or responsibility
+    for a foster child under one. It stands until changed (reg. 86(4)).
+    An only foster parent needs no nomination (reg. 85), so a couple who
+    nominated the other parent has to enter `uc_is_responsible_carer`.
+    The combined foster or kinship care flag leaves the choice open.
+    """
+    return np.maximum(
+        latest_year_true(person, "uc_is_adopter_in_first_year", period),
+        latest_year_true(
+            person, "uc_is_responsible_foster_parent_of_child_under_one", period
+        ),
+    )
+
+
+def may_be_carer_after_pregnancy(person, period, parameters, nominated_in=None):
     """A member of a couple with a child whose pregnancy was entered for an earlier
     year, while nothing says who the responsible carer is now.
 
     The exemption for the pregnancy (reg. 89(1)(c)) has ended. But if the couple
     nominated her, she has no floor, or a lower one, as the carer of the child
-    (Welfare Reform Act 2012 ss. 19 to 21, regs. 62 and 88). Without
-    `uc_is_responsible_carer`, two couples with different awards have the same
-    entries. Until it is entered she stays exempt. An answer for this year in the
-    pregnancy input itself counts too.
+    (Welfare Reform Act 2012 ss. 19 to 21, regs. 62 and 88). She stays exempt
+    until an entry identifies the nominee or the pregnancy question has an
+    answer for this year, including one supplied by a reform.
     """
     nobody = np.zeros(person.count, dtype=bool)
     pregnancy = "uc_is_in_pregnancy_or_post_confinement_period"
+    variable = person.simulation.tax_benefit_system.get_variable(pregnancy)
+    if variable.get_formula(period) is not None:
+        return nobody
     year = period.start.year
     entered = [
         source
@@ -101,8 +120,13 @@ def may_be_carer_after_pregnancy(person, period, parameters):
     ).gov.dwp.universal_credit.work_requirements.responsible_carer
     child = person.benunit("uc_youngest_child_age", period)
     claimant = claimants(person, period)
+    if nominated_in is None:
+        nominated_in = nomination_year(person, period)
+    # Reg. 86(2): only one joint claimant can be nominated.
+    settled = person.benunit.any(claimant & (nominated_in > 0))
     return (
         supplied_input(person, pregnancy, entered[-1]).astype(bool)
+        & ~settled
         & claimant
         & (person.benunit.sum(claimant) == 2)
         & (child < limit.expected_hours.child_age_limit)

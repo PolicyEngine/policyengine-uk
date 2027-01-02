@@ -12,7 +12,10 @@ class additional_residential_property_purchased(Variable):
         "(property_purchased) does not imply one: the household's stock of "
         "other residential property (other_residential_property_value) is not "
         "a purchase, so this is nil unless set directly or by a dataset that "
-        "imputes additional-dwelling purchases."
+        "imputes additional-dwelling purchases. Enter the price for each year "
+        "in which the household buys an additional dwelling. Years "
+        "run from 6 April, so enter a purchase made in January to March under "
+        "the year before."
     )
     entity = Household
     definition_period = YEAR
@@ -22,8 +25,5 @@ class additional_residential_property_purchased(Variable):
         title="Finance Act 2003 Schedule 4ZA",
         href="https://www.legislation.gov.uk/ukpga/2003/14/schedule/4ZA",
     )
-
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable=baseline_variable)
-        # Preserve pence when the purchase is taxed at the main residential rates.
-        self.dtype = np.float64
+    # Preserve pence when the purchase is taxed at the main residential rates.
+    dtype = np.float64

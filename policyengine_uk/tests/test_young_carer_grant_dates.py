@@ -283,8 +283,9 @@ def test_born_on_29_february():
     # be 28 February.
     # - Born 29 February 2000 in 2019-20: turned 19 on 28 February 2019, so aged 19
     #   when applications opened on 21 October 2019 -> £0.
-    # - Born 29 February 2004 in 2022-23: aged 18 until 28 February 2023, eligible
-    #   for the 2022-23 grant of £326.65 (SSI 2022/129 reg 9(2)) -> £326.65.
+    # - Born 29 February 2004 in 2022-23: aged 18 until 28 February 2023. With the
+    #   last application on 1 December 2021, eligible for the 2022-23 grant of
+    #   £326.65 (SSI 2022/129 reg 9(2)) -> £326.65.
     # - Born 29 February 2004 in 2025-26: turned 20 on 29 February 2024, aged 21 on
     #   6 October and 16 November 2025 -> £0.
     # - Born 29 February 2008 in 2025-26: turned 17 on 28 February 2025, aged 17
@@ -297,9 +298,19 @@ def test_born_on_29_february():
         atol=0.01,
     )
     np.testing.assert_allclose(
-        simulate([[carer(2022, age=18, hours=16, date_of_birth=20040229)]]).calculate(
-            "young_carer_grant", 2022
-        ),
+        simulate(
+            [
+                [
+                    carer(
+                        2022,
+                        age=18,
+                        hours=16,
+                        date_of_birth=20040229,
+                        young_carer_grant_last_application=20211201,
+                    )
+                ]
+            ]
+        ).calculate("young_carer_grant", 2022),
         [326.65],
         atol=0.01,
     )
@@ -351,11 +362,20 @@ def test_year_without_an_opening_date_2022_23():
     # 31 March 2023 (SSI 2022/129 reg 9(2); SSI 2023/111 reg 12(2) from then on), for
     # carers aged at least 16 and under 19 (reg 4(1) as made). Someone born on
     # 20 October 2003 was 18 from 6 April to 19 October 2022 and could apply before
-    # turning 19 (£326.65); someone born 6 April 2003 turned 19 on 6 April 2022 and
+    # turning 19 if the last application was a year earlier, here on 1 June 2021
+    # (£326.65); someone born 6 April 2003 turned 19 on 6 April 2022 and
     # was 19 throughout 2022-23 (£0); someone born 6 October 2006 turned 16 on
     # 6 October 2022 (£326.65).
     families = [
-        [carer(2022, age=18, hours=16, date_of_birth=20031020)],
+        [
+            carer(
+                2022,
+                age=18,
+                hours=16,
+                date_of_birth=20031020,
+                young_carer_grant_last_application=20210601,
+            )
+        ],
         [carer(2022, age=19, hours=16, date_of_birth=20030406)],
         [carer(2022, age=16, hours=16, date_of_birth=20061006)],
         [carer(2022, age=18, hours=16)],
@@ -469,3 +489,30 @@ def test_carers_in_one_home_when_one_has_reached_the_upper_age(
     # A third carer who is too old no longer keeps the second partner from a grant.
     assert grants([fits, fits], older) == [1, 1, 0]
     assert grants([fits, older], older) == [1, 0, 0]
+
+
+@pytest.mark.parametrize(
+    "born, first_year, paid_years",
+    [
+        (20101201, 2026, range(2026, 2030)),
+        (20100406, 2025, range(2026, 2030)),
+        (20100405, 2025, range(2025, 2029)),
+        (20080229, 2023, range(2023, 2027)),
+        (20051117, 2021, (2021, 2022, 2023, 2025)),
+        (20051116, 2021, (2021, 2022, 2023)),
+        (20031020, 2019, range(2019, 2022)),
+        (20001022, 2019, (2019,)),
+    ],
+)
+def test_no_more_grants_than_regulation_7_6_allows(born, first_year, paid_years):
+    # A carer who applies as early as possible and again a year later: three
+    # grants at 16, 17 and 18, and a fourth at 19 since 16 November 2025.
+    years = range(first_year, first_year + 6)
+    person = {
+        "age": {y: y - born // 10000 - (born % 10000 > 1006) for y in years},
+        "date_of_birth": {y: born for y in years},
+        "care_hours": {y: 16 for y in years},
+    }
+    simulation = simulate([[person]])
+    paid = [y for y in years if simulation.calculate("young_carer_grant", y)[0] > 0]
+    assert paid == list(paid_years)

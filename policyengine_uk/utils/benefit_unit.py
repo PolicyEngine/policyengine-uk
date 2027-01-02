@@ -20,6 +20,15 @@ REPORT_CLOSED = {
 }
 
 
+def occupied_value(benunit, value, default=0):
+    """Use a neutral value when no member can supply a family amount.
+
+    Core's extrema over no members are infinite. Replace them before
+    arithmetic, preserving the full range of values for occupied families.
+    """
+    return np.where(benunit.nb_persons() > 0, value, default)
+
+
 def add_for_members(benunit, period, variables, members, exact=False):
     """Sum variables over the benefit-unit members a means test counts.
 
@@ -57,8 +66,9 @@ def has_sixteen_year_old_dependant(benunit, period, excluded=False):
     young person (HB Regs 2006 reg. 19(1)), which a school leaver remains
     until a terminal date or the end of an extension period (Child Benefit
     (General) Regulations 2006 regs. 5 and 7). Annual ages cannot place
-    those dates, so the benefit cap rates, which turn on responsibility for a
-    child or young person, count such a member for the year. The Housing
+    those dates, so Housing Benefit's cap rate, which turns on responsibility
+    for a child or young person, counts such a member for the year. Universal
+    Credit's cap has its own rate on each side of September. The Housing
     Benefit cap exceptions read the model's Child Benefit qualifying young
     person, which counts a 16-year-old for the year too, whatever their
     education (Child Benefit (General) Regulations 2006 reg. 4).

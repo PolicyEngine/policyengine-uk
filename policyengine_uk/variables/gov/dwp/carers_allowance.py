@@ -1,11 +1,15 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.overlapping_benefits import (
+    assessed_jsa_overlap,
     award_after_overlap,
+    carer_award_duration,
+    carer_maternity_overlap,
     award_share,
     in_northern_ireland,
     war_widows_pension_in,
 )
 from policyengine_uk.utils.benefit_unit import HALF_PENNY
+from policyengine_uk.utils.supplied_inputs import supplied_input, supplied_rows
 from policyengine_uk.utils.carers_allowance_taper import (
     carers_allowance_annual_award,
     carers_allowance_shares_of_year,
@@ -34,12 +38,22 @@ class carers_allowance(Variable):
         "Where the overlapping benefit exceeds the carer rate in some weeks "
         "and falls short of it or stops in others, for example when it starts "
         "partway through the year, the annual comparison pays less than the "
-        "weekly rule would; annual inputs carry no dates to do better. A war "
-        "widow's pension is the exception: war_widows_pension_weeks gives "
+        "weekly rule would. From 2025 the model places assessed GB "
+        "contribution-based JSA in whole weeks only where the entries "
+        "allow it. Otherwise it retains the previous comparison. Enter "
+        "maternity_allowance_weeks to limit Maternity Allowance to its "
+        "paid weeks. The model assumes maternity and care end together "
+        "and places JSA outside maternity weeks. Beside a war widow's pension "
+        "for part of the year it retains the previous comparison, if the "
+        "care lasted all year. "
+        "War_widows_pension_weeks gives "
         "the pension duration. A full-year pension comes off for the award "
         "weeks only. Before the taper, whole multiples of the weekly rate "
-        "give the award weeks. Where the duration is unknown or both periods "
-        "are partial, the model leaves the pension out. It does not "
+        "give the award weeks. With entered part-year Maternity Allowance, "
+        "the pension also ends with the award. Otherwise two partial periods "
+        "overlap only to the extent forced by the 52-week year, and the "
+        "pension is left out where another overlapping benefit comes off too. An unknown "
+        "award duration leaves the pension out. The pension does not "
         "come off in Northern Ireland, whose own rule is still to be read. In the "
         "year the Budget 2026 earnings taper starts, overlapping benefits "
         "come off only for the share of the year the allowance pays for. A "
@@ -49,7 +63,11 @@ class carers_allowance(Variable):
         "other benefits come off in full. The payment "
         "reads the stage before the couple restriction only where the model "
         "calculates the award before overlap. Less than half a penny for the "
-        "year is nil."
+        "year is nil. During the Scottish transfer in 2023-24 and 2024-25, "
+        "entered Carer Support Payment replaces the same amount of calculated "
+        "Carer's Allowance. If either earlier entitlement amount is entered, "
+        "assume separate spells up to 52 weeks at the common weekly rate "
+        "and deduct only the excess."
     )
     definition_period = YEAR
     unit = GBP
@@ -57,6 +75,8 @@ class carers_allowance(Variable):
         "https://www.legislation.gov.uk/ukpga/1992/4/section/70",
         "https://www.legislation.gov.uk/uksi/1979/597/regulation/4",
         "https://www.legislation.gov.uk/uksi/1979/597/regulation/12",
+        "https://www.legislation.gov.uk/ssi/2023/302/regulation/12",
+        "https://www.legislation.gov.uk/ssi/2023/302/schedule/1",
     )
 
     def formula(person, period, parameters):
@@ -117,6 +137,52 @@ class carers_allowance(Variable):
         paid, _ = award_after_overlap(
             pre_overlap, overlapping, pension, share, award_year, share_paid
         )
+        if "maternity_allowance" in benefits:
+            paid = carer_maternity_overlap(
+                person,
+                period,
+                pre_overlap,
+                overlapping,
+                pension,
+                share,
+                carer_award_duration(
+                    pre_overlap, ca.rate, award_year, ca.earnings_taper.applies
+                ),
+                share_paid,
+                paid,
+            )
+        assessed = assessed_jsa_overlap(
+            person,
+            period,
+            parameters,
+            benefits,
+            pre_overlap,
+            overlapping,
+            pension,
+            share,
+            award_year,
+            share_paid=share_paid,
+        )
+        if assessed is not None:
+            active, amount, _ = assessed
+            paid = where(active, amount, paid)
+        if period.start.year in (2023, 2024):
+            support = supplied_input(person, "carer_support_payment", period)
+            if support is not None:
+                country = person.household("country", period)
+                moved = (country == country.possible_values.SCOTLAND) & (support > 0)
+                deduction = support
+                if (moved & (paid > 0)).any():
+                    entered = supplied_rows(
+                        person, "carers_allowance_pre_overlap", period
+                    ) | supplied_rows(
+                        person, "carers_allowance_pre_couple_limit", period
+                    )
+                    # Both schemes pay the same weekly rate. Only the excess
+                    # over 52 weeks must cover the same period (reg 12).
+                    excess = max_(pre_overlap + support - WEEKS_IN_YEAR * ca.rate, 0)
+                    deduction = where(entered, excess, support)
+                paid = where(moved, max_(paid - deduction, 0), paid)
         # Where an overlapping benefit equals the award, float32 leaves about a
         # thousandth of a pound, which is not a payment; a penny is.
         return where(paid < HALF_PENNY, 0, paid)

@@ -23,7 +23,9 @@ class scottish_carer_supplement(Variable):
         "move on any other day spreads the 13 weeks over 14 award weeks. The "
         "count differs from the law in these cases, among others. Where an "
         "overlapping benefit or earnings vary within the year, annual totals "
-        "can hide unpaid weeks. Social Security Scotland pays only for weeks "
+        "can hide unpaid weeks. Entered Maternity Allowance weeks can show "
+        "that a deduction left some payment in every week, or that only "
+        "separate ESA weeks were lost. Social Security Scotland pays only for weeks "
         "in which the payment stays payable. Where a user supplies a part-year "
         "payment and also sets inputs that make the person eligible in "
         "Scotland, the formula can count 52 weeks, since the model reads those "
@@ -40,8 +42,9 @@ class scottish_carer_supplement(Variable):
         "reported carer; the reform doesn't uprate the report, so a report of "
         "a full year counts fewer weeks in later years. Where a user supplies "
         "a part-year amount before the overlapping-benefit reduction and the "
-        "person has another overlapping benefit besides a war widow's "
-        "pension, the model nets annual amounts for that benefit. Social "
+        "person has another overlapping benefit besides assessed JSA, "
+        "Maternity Allowance beside it with its weeks entered, or a "
+        "war widow's pension, the model nets annual amounts for that benefit. Social "
         "Security Scotland compares the weekly amounts in each award week. "
         "The formula also counts part weeks where a payment falls between "
         "whole numbers of weekly rates. Such a payment arises for an award "
@@ -70,4 +73,6 @@ class scottish_carer_supplement(Variable):
 
     def formula(person, period, parameters):
         csp = parameters(period).gov.social_security_scotland.carer_support_payment
-        return csp.supplement * carer_support_payable_weeks(person, period, csp)
+        return csp.supplement * carer_support_payable_weeks(
+            person, period, csp, parameters=parameters
+        )

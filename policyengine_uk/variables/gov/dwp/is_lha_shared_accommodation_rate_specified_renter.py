@@ -19,8 +19,9 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         "non-dependant under the household composition proxy. The age and "
         "the exceptions are the renter's own: the other member of a couple "
         "claiming as a single person is neither the renter nor a "
-        "non-dependant (para 9(2)(b)). Other paragraph 29 exceptions are not "
-        "modelled. Housing Benefit has its own test: see "
+        "non-dependant (para 9(2)(b)). Enter other paragraph 29 exceptions "
+        "on the renter using has_other_uc_shared_rate_exemption. "
+        "Housing Benefit has its own test: see "
         "is_housing_benefit_young_individual and housing_benefit_LHA_category."
     )
     definition_period = YEAR
@@ -50,12 +51,13 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
         # UC Sch 4 para 29(5): a renter under 35 receiving
         # attendance allowance (which includes armed forces independence
         # payment, reg 2), DLA or CDP care at the middle or highest rate, or
-        # PIP or ADP daily living is excepted. Other para 29 exceptions (care
-        # leavers, hostel residents, MAPPA, domestic abuse, modern slavery)
-        # are not observed.
-        excepted_disabled_renter = benunit.any(
+        # PIP or ADP daily living is excepted.
+        excepted_renter = benunit.any(
             renter
-            & (add(person, period, p.shared_accommodation_exception_benefits) > 0)
+            & (
+                (add(person, period, p.shared_accommodation_exception_benefits) > 0)
+                | person("has_other_uc_shared_rate_exemption", period)
+            )
         )
         # Para 29(9A): a renter who satisfies the foster parent condition.
         excepted_foster_parent = benunit(
@@ -73,6 +75,6 @@ class is_lha_shared_accommodation_rate_specified_renter(Variable):
                 period,
             )
             & ~benunit("lha_renter_has_non_dependant", period)
-            & ~excepted_disabled_renter
+            & ~excepted_renter
             & ~excepted_foster_parent
         )

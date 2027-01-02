@@ -392,12 +392,18 @@ def test_the_fingerprint_covers_every_parameter_the_uprating_reads(monkeypatch):
     monkeypatch.setattr(Parameter, "_get_at_instant", recording_parameter_at)
     monkeypatch.setattr(ParameterNode, "_get_at_instant", recording_node_at)
     # Past the legacy horizon, so the unmapped indices are read too.
-    extend_single_year_dataset(mock_dataset_with_every_uprated_input(), parameters)
+    dataset = mock_dataset_with_every_uprated_input()
+    extend_single_year_dataset(dataset, parameters)
+    dataset.household.loc[1, "region"] = "SCOTLAND"
+    dataset.household["local_authority"] = ["CAMDEN", "ABERDEENSHIRE"]
+    dataset.household["council_tax_band"] = ["D", "A"]
+    extend_single_year_dataset(dataset, parameters)
     monkeypatch.undo()
 
     covered = uprating_input_paths()
     # The unmapped indices, read past the legacy horizon, are in the set.
     assert UNMAPPED_INDEX in read
+    assert "gov.local_authorities.council_tax.band_d.amounts.ABERDEENSHIRE" in read
     for name in read:
         assert any(name == path or name.startswith(f"{path}.") for path in covered), (
             name

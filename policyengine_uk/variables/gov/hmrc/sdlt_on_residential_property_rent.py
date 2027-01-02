@@ -1,13 +1,13 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.lease_rent import sdlt_rent_due
 
 
 class sdlt_on_residential_property_rent(Variable):
     label = "Stamp Duty on residential property"
     documentation = (
-        "Stamp Duty Land Tax on the rent of a residential lease granted this "
-        "year: the bands apply once, to the net present value of the rent over "
-        "the term. The model "
-        "charges nothing more in later years."
+        "Tax on the net present value of residential rent over the "
+        "whole term, less tax on the value already charged under the lease. "
+        "Use the grant year for both values when the lease runs on."
     )
     entity = Household
     definition_period = YEAR
@@ -16,6 +16,18 @@ class sdlt_on_residential_property_rent(Variable):
     reference = "https://www.legislation.gov.uk/ukpga/2003/14/schedule/5"
 
     def formula(household, period, parameters):
-        stamp_duty = parameters(period).gov.hmrc.stamp_duty
+        grant_dates = household("sdlt_lease_grant_date", period)
         rent_value = household("new_residential_lease_rent_net_present_value", period)
-        return stamp_duty.residential.rent.calc(rent_value)
+        already_charged = household(
+            "new_residential_lease_rent_net_present_value_already_charged", period
+        )
+        stamp_duty = (
+            household.simulation.tax_benefit_system.parameters.gov.hmrc.stamp_duty
+        )
+        return sdlt_rent_due(
+            stamp_duty.residential.rent,
+            period,
+            grant_dates,
+            rent_value,
+            already_charged,
+        )

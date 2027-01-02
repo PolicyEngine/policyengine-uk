@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     person_net_earnings,
     without_excluded_basic_income,
@@ -26,7 +27,11 @@ class housing_benefit_net_earnings(Variable):
         "39(1); pension age regulation 40(1)). In Great Britain, the model "
         "uses reported payroll tax for the pay in both net earnings and "
         "applicable income when the person has no self-employment income. "
-        "Tax on their other income does not come off earnings. When "
+        "For the pension-age earnings disregard the model also uses "
+        "reported payroll tax in Northern Ireland and alongside a trade, "
+        "deducting notional tax separately from trade profit. Applicable "
+        "income then deducts any of that tax above the model's estimate "
+        "for the earnings. When "
         "Housing Benefit uses the Pension Credit income "
         "assessment for a Savings Credit-only award, it keeps the estimate "
         "for the earnings disregard too. The fallback estimate "
@@ -57,6 +62,11 @@ class housing_benefit_net_earnings(Variable):
 
     @without_excluded_basic_income()
     def formula(benunit, period, parameters):
+        without = assessed_without_carried_interest(
+            benunit, period, "housing_benefit_net_earnings"
+        )
+        if without is not None:
+            return without
         p = parameters(period).gov.dwp.housing_benefit.means_test
         person = benunit.members
         bi = parameters(period).gov.contrib.ubi_center.basic_income

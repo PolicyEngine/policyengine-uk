@@ -436,7 +436,7 @@ def reference_cap(members, scheme):
     # Each scheme's rate: a single claimant (UC reg 80A(2)(c)) or a claimant
     # who neither has a partner nor is a lone parent (HB regs 2(1), 75CA(2)),
     # with no child or young person. The family-rate helper counts any
-    # 16-year-old for the year (UC reg 5(1)(a); for HB, Child Benefit reg 4
+    # 16-year-old initially (UC reg 5(1)(a); for HB, Child Benefit reg 4
     # and its school-leaver terminal dates, which annual ages cannot place); it does
     # not yet apply reg 5(5) to one receiving benefits in their own right.
     # Older young persons cease to count when they report their own award:
@@ -584,8 +584,32 @@ def test_exempt_families_have_no_cap_and_others_the_statutory_cap(drawn):
         exempt = sim.calculate(names["exempt"], YEAR)[part]
         cap = sim.calculate(names["cap"], YEAR)[part]
         reduction = sim.calculate(names["reduction"], YEAR)[part]
-        for i, (members, _) in enumerate(units):
-            if exempt[i]:
+        for i, (members, inputs) in enumerate(units):
+            if scheme == "uc" and any(m["age"] == 16 for m in members):
+                # Reg 5(1)(a) ends after five periods. Recheck both the
+                # reg 80A family rate and the reg 83 exemption for seven.
+                later = [
+                    m
+                    for m in members
+                    if m["age"] != 16
+                    or (m["_role"] == "young_person" and not own_benefits(m))
+                ]
+                first = reference_cap(members, scheme)
+                last = reference_cap(later, scheme)
+                late_exempt = reference_exempt(later, inputs, scheme)
+                if exempt[i] or late_exempt:
+                    assert np.isinf(cap[i])
+                else:
+                    assert cap[i] == pytest.approx(
+                        (5 * first + 7 * last) / 12, abs=0.001
+                    )
+                welfare = total[part][i]
+                early_cut = 0 if exempt[i] else max(welfare - first, 0)
+                late_cut = 0 if late_exempt else max(welfare - last, 0)
+                assert reduction[i] == pytest.approx(
+                    (5 * early_cut + 7 * late_cut) / 12, abs=0.001
+                )
+            elif exempt[i]:
                 assert np.isinf(cap[i]) and reduction[i] == 0, (scheme, units[i])
             else:
                 assert cap[i] == reference_cap(members, scheme), (scheme, units[i])
@@ -1145,3 +1169,53 @@ def test_internal_lcwra_wrapper_preserves_real_external_formula_origin(
         model_lcwra_element,
     )
     assert bool(sim.calculate(UC_SPECIFIED, year)[0]) == (amount > 0)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_child_benefit_election_counts_once_for_each_cap(reverse):
+    units, payments, totals, awards = [], [], [], []
+    # Child Benefit Rates reg 2. UC reg 80A sets the family cap outside
+    # London at £22,020. Reg 82 exempts earnings of £881 a month.
+    for children, entitlement in [(0, 0), (1, 1406.60), (3, 3268.20)]:
+        for income in (59999.99, 60000, 60000.01, 70000, 79999.99, 80000, 80000.01):
+            for election in (False, True):
+                for earnings in (10571.99, 10572, 10572.01):
+                    parents = [
+                        dict(
+                            _role="claimant",
+                            age=35,
+                            adjusted_net_income=income,
+                            uc_individual_earned_income_before_mif=earnings,
+                        ),
+                        dict(
+                            _role="claimant",
+                            age=36,
+                            adjusted_net_income=0,
+                            uc_individual_earned_income_before_mif=0,
+                        ),
+                    ]
+                    if reverse:
+                        parents.reverse()
+                    members = parents + [
+                        dict(_role="child", age=2 + i) for i in range(children)
+                    ]
+                    inputs = {
+                        "child_benefit_opts_out": election,
+                        "would_claim_child_benefit": True,
+                        "universal_credit_pre_benefit_cap": 30000,
+                        "housing_benefit_pre_benefit_cap": 0,
+                    }
+                    units.append((members, inputs))
+                    payments.append(0 if election and income >= 80000 else entitlement)
+                    totals.append(30000 + entitlement)
+                    awards.append(30000 if earnings >= 10572 else 22020 - entitlement)
+    sim = Simulation(situation=situation(units, year=2026))
+    for name, expected in [
+        ("child_benefit", payments),
+        ("uc_benefit_cap_welfare_benefits", totals),
+        ("benefit_cap_welfare_benefits", totals),
+        ("universal_credit", awards),
+    ]:
+        np.testing.assert_allclose(
+            sim.calculate(name, 2026), expected, atol=0.001, rtol=0
+        )

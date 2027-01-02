@@ -1,0 +1,102 @@
+- name: A son's reported Lifetime ISA leaves the parents above the UC capital limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 50
+      father:
+        age: 48
+      son:
+        age: 40
+        employment_income: 30_000
+        lifetime_isa_balance: 12_000
+    benunits:
+      parents:
+        members: [mother, father]
+        would_claim_uc: true
+      son_unit:
+        members: [son]
+        benunit_reported_capital: 9_000
+    households:
+      home:
+        members: [mother, father, son]
+        region: SOUTH_EAST
+        tenure_type: RENT_FROM_COUNCIL
+        rent: 7_200
+        savings: 25_000
+  output:
+    # £9,000 - 75% of £12,000 leaves no claim on shared savings.
+    household_uc_reported_financial_capital: 0
+    uc_assessable_capital: [25_000, 9_000]
+    universal_credit: [0, 0]
+
+- name: A son's disregarded cash ISA isn't his parents' savings beside a financial total
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 50
+      father:
+        age: 48
+      son:
+        age: 30
+        employment_income: 30_000
+        cash_isa_balance: 8_000
+        lifetime_isa_balance: 4_000
+    benunits:
+      parents:
+        members: [mother, father]
+        would_claim_uc: true
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+        benunit_reported_capital: 3_000
+    households:
+      home:
+        members: [mother, father, son]
+        region: SOUTH_EAST
+        tenure_type: OWNED_OUTRIGHT
+        savings: 10_000
+  output:
+    # The son's £8,000 are arrears of a benefit, disregarded for a year (UC
+    # Regs 2013 Sch 10 para 18), so £4,000 x 75% = £3,000 is his whole entry.
+    # Neither ISA is the parents': 12 x £666.97 - 16 x £4.35 x 12.
+    uc_assessable_capital: [10_000, 3_000]
+    universal_credit: [7_168.44, 0]
+
+- name: A son's disregarded cash ISA isn't his parents' savings beside a complete total
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 50
+      father:
+        age: 48
+      son:
+        age: 30
+        employment_income: 30_000
+        cash_isa_balance: 8_000
+        lifetime_isa_balance: 4_000
+    benunits:
+      parents:
+        members: [mother, father]
+        would_claim_uc: true
+      son_unit:
+        members: [son]
+        would_claim_uc: false
+        uc_reported_capital: 3_000
+    households:
+      home:
+        members: [mother, father, son]
+        region: SOUTH_EAST
+        tenure_type: OWNED_OUTRIGHT
+        savings: 10_000
+  output:
+    # The son's £8,000 are arrears of a benefit, disregarded for a year (UC
+    # Regs 2013 Sch 10 para 18), so £4,000 x 75% = £3,000 is his whole entry.
+    # Neither ISA is the parents': 12 x £666.97 - 16 x £4.35 x 12.
+    uc_assessable_capital: [10_000, 3_000]
+    universal_credit: [7_168.44, 0]

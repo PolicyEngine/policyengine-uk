@@ -1,6 +1,12 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.carried_interest import assessed_without_carried_interest
+from policyengine_uk.utils.income_support_spells import counts_maternity_allowance
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
+from policyengine_uk.utils.shared_calculations import shared_calculation
+from policyengine_uk.variables.gov.dwp._tax_credit_rates import days_in_tax_year
+from policyengine_uk.variables.gov.dwp.income_support_applicable_amount import (
+    pensioner_premium_applies,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income._net_earnings import (
     legacy_applicable_income_tax,
     legacy_national_insurance,
@@ -22,10 +28,16 @@ class income_support_applicable_income(Variable):
         "war pensions and guaranteed income payments, "
         "and the Schedule 8 earnings disregard, "
         "which is capped at net earnings (income_support_earnings_disregard). "
-        "Only for working-age families in Great Britain does the model count IIDB, SDA, Maternity "
-        "Allowance, war pensions and guaranteed income payments and cap "
-        "the combined disregards at £20 a week. Elsewhere the model keeps "
+        "Maternity Allowance counts for working-age families in Northern "
+        "Ireland too. In Great Britain the model counts IIDB, SDA, Maternity "
+        "Allowance, war pensions and guaranteed income payments for "
+        "working-age and mixed-age families covered by "
+        "income_support_counts_untaxed_benefits, with combined disregards "
+        "capped at £20 a week. Elsewhere it keeps "
         "the £10 weekly Widowed Parent's Allowance disregard alone. "
+        "From 2015 until tax credits ended, couples covered by the pensioner "
+        "premium calculation also count their maximum Working Tax Credit "
+        "if eligible and claiming. "
         "Child maintenance is disregarded, and so are Carer's Allowance "
         "Supplement and the Scottish Carer Supplement. "
         "Income derived from capital, such "
@@ -53,6 +65,8 @@ class income_support_applicable_income(Variable):
     definition_period = YEAR
     unit = GBP
     reference = (
+        "https://www.legislation.gov.uk/nisr/1987/459/regulation/40",
+        "https://www.legislation.gov.uk/nisr/1987/459/schedule/9",
         "https://www.legislation.gov.uk/uksi/1987/1967/schedule/8",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/36",
         "https://www.legislation.gov.uk/uksi/1987/1967/regulation/38",
@@ -103,6 +117,27 @@ class income_support_applicable_income(Variable):
             "spousal_maintenance_income",
         ]
         income = add_for_members(benunit, period, INCOME_COMPONENTS, members)
+        # Regs 32 and 40, Sch 9 para 5B. Income Support passports the
+        # couple to maximum WTC (SI 2002/2008 reg 4). The paid amount
+        # depends on Income Support itself. Eligibility includes the claim.
+        if period.start.year >= 2015 and parameters(period).gov.dwp.tax_credits.active:
+            mixed = pensioner_premium_applies(benunit, period)
+            if mixed.any():
+                # WTC checks every young person's own Income Support.
+                # The couple cannot be their own dependants and other
+                # members use their own reports, so their status does
+                # not depend on the couple's award being calculated here.
+                inputs = {"income_support_for_annual_tests": benunit.empty_array()}
+                with shared_calculation(benunit.simulation, period, inputs) as branch:
+                    units = branch.populations["benunit"]
+                    eligible = mixed & units("is_WTC_eligible", period)
+                    if eligible.any():
+                        maximum = units("WTC_maximum_rate", period)
+                        # Reg 32(1)(b)(iii): a year's award counts by the day,
+                        # times 7 for a week. Other yearly income is divided
+                        # by 52 (iiia).
+                        share = 7 * WEEKS_IN_YEAR / days_in_tax_year(period)
+                        income += where(eligible, maximum * share, 0)
         applies = benunit("income_support_counts_untaxed_benefits", period)
         # Reg 38(11): losses cannot offset other earnings. Otherwise the
         # new premium can turn an unrecognised loss into a larger overpayment.
@@ -124,14 +159,17 @@ class income_support_applicable_income(Variable):
         guaranteed = min_(
             afcs, max_(0, person("afcs_guaranteed_income_payment", period))
         )
-        for payment in (
-            max_(0, person("iidb", period)),
-            max_(0, person("sda", period)),
-            max_(0, person("maternity_allowance", period)),
-            afcs,
-            widow_pension,
+        for payment, counted in (
+            (max_(0, person("iidb", period)), applies),
+            (max_(0, person("sda", period)), applies),
+            (
+                max_(0, person("maternity_allowance", period)),
+                counts_maternity_allowance(benunit, period),
+            ),
+            (afcs, applies),
+            (widow_pension, applies),
         ):
-            income += where(applies, benunit.sum(payment * members), 0)
+            income += where(counted, benunit.sum(payment * members), 0)
         bi = parameters(period).gov.contrib.ubi_center.basic_income
         if bi.interactions.include_in_means_tests:
             income += add_for_members(benunit, period, ["basic_income"], members)

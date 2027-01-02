@@ -1,0 +1,139 @@
+- name: Credits protect permitted work in a council home with one spare bedroom
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 5200
+        weekly_hours: 8
+        receives_limited_capability_for_work_credits: true
+        private_pension_income: 7000
+        housing_benefit_reported: 1
+      child: {age: 8}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+        # Sch 3 paras 1 and 2. Supply the child allowance pending #2825.
+        housing_benefit_applicable_amount: (90.50 + 83.24) * 52
+    households:
+      home:
+        members: [parent, child]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+        rent: 8000
+  output:
+    # Sch 4 para 10A replaces £25/week with the whole £100/week.
+    # Pension alone is below the applicable amount. £8000 × 86%.
+    housing_benefit: 6880.0000
+    housing_benefit_applicable_income: 7000.0000
+    housing_benefit_applied_standard_earnings_disregard: 5200.0000
+
+- name: Without credits the same lone parent keeps the ordinary disregard
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 5200
+        weekly_hours: 8
+        receives_limited_capability_for_work_credits: false
+        private_pension_income: 7000
+        housing_benefit_reported: 1
+      child: {age: 8}
+    benunits:
+      family:
+        members: [parent, child]
+        would_claim_uc: false
+        housing_benefit_permitted_work_disregard: 0
+        housing_benefit_applicable_amount: (90.50 + 83.24) * 52
+    households:
+      home:
+        members: [parent, child]
+        country: ENGLAND
+        tenure_type: RENT_FROM_COUNCIL
+        num_bedrooms: 3
+        rent: 8000
+  output:
+    # £6880 - 65% × (£10900 - £9034.48).
+    housing_benefit: 5667.4120
+    housing_benefit_applicable_income: 10900.0000
+
+- name: April 2024 limits are inclusive for earnings and strict for hours
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: [45, 45, 45, 45, 45, 45, 45, 45, 45]
+    country: [ENGLAND, ENGLAND, ENGLAND, WALES, WALES, WALES, SCOTLAND, SCOTLAND, SCOTLAND]
+    receives_limited_capability_for_work_credits: [true, true, true, true, true, true, true, true, true]
+    weekly_hours: [15, 15, 15, 16, 16, 16, 15.99, 16, 16.01]
+    employment_income: [9541.48, 9542, 9542.52, 1039.48, 1040, 1040.52, 5200, 5200, 5200]
+    housing_benefit_permitted_work_disregard: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    would_claim_uc: [false, false, false, false, false, false, false, false, false]
+  output:
+    # 16 × £11.44 = £183.04 rounded up to £183.50. At 16 hours
+    # only reg 45(2) (£20) remains. Outside both, £5 × 52.
+    housing_benefit_applied_standard_earnings_disregard: [9541.4800, 9542.0000, 260.0000, 1039.4800, 1040.0000, 260.0000, 5200.0000, 260.0000, 260.0000]
+
+- name: Partner allocation follows the worker in either order and stays in the family
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, employment_income: 5200, weekly_hours: 8, receives_limited_capability_for_work_credits: true}
+      b: {age: 45, employment_income: 11000, weekly_hours: 20}
+      c: {age: 45, employment_income: 11000, weekly_hours: 20}
+      d: {age: 45, employment_income: 5200, weekly_hours: 8, receives_limited_capability_for_work_credits: true}
+      e: {age: 45, employment_income: 5200, weekly_hours: 8}
+      f: {age: 45, employment_income: 5200, weekly_hours: 8, receives_limited_capability_for_work_credits: true}
+      g: {age: 45, employment_income: 5200, weekly_hours: 8}
+    benunits:
+      first: {members: [a, b], would_claim_uc: false}
+      second: {members: [c, d], would_claim_uc: false}
+      control: {members: [e], would_claim_uc: false}
+      both: {members: [f, g], would_claim_uc: false}
+    households:
+      one: {members: [a, b], country: WALES}
+      two: {members: [c, d], country: WALES}
+      three: {members: [e], country: ENGLAND}
+      four: {members: [f, g], country: SCOTLAND}
+  output:
+    # Para 10A(4): £5200 + £20 × 52, or up to £183.50 × 52
+    # where the partner also does exempt work.
+    housing_benefit_applied_standard_earnings_disregard: [6240.0000, 6240.0000, 260.0000, 9542.0000]
+
+- name: A positive pre-assessment takes precedence over the calculation
+  period: 2024
+  input:
+    age: 45
+    employment_income: 5200
+    weekly_hours: 8
+    receives_limited_capability_for_work_credits: true
+    housing_benefit_permitted_work_disregard: 3000
+  output:
+    housing_benefit_applied_standard_earnings_disregard: 3000.0000
+
+- name: A calculated ESA disregard leaves a pension excess subject to the taper
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    country: ENGLAND
+    tenure_type: RENT_FROM_COUNCIL
+    num_bedrooms: 2
+    rent: 8000
+    employment_income: 5200
+    hours_worked: 416
+    esa_contrib_reported: 4706
+    esa_includes_support_component: false
+    private_pension_income: 1000
+    housing_benefit_reported: 1
+    housing_benefit_applicable_amount: 4706
+    would_claim_uc: false
+  output:
+    # £8000 × 86% - 65% × (£5706 - £4706).
+    housing_benefit_applicable_income: 5706.0000
+    housing_benefit: 6230.0000
