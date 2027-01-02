@@ -1051,7 +1051,10 @@ def _ambiguous_scheme(person, period, when):
     for at in person.get_holder("date_of_birth").get_input_periods(
         person.simulation.branch_name
     ):
-        excluded |= _birth_date_given(person, at)
+        # A date before 6 April agrees with a basic pension, whichever year it
+        # is entered for. Only a later one rules that pension out.
+        new = person("date_of_birth", at) >= boundary * 10000 + 406
+        excluded |= _birth_date_given(person, at) & new
     return possible & ~excluded
 
 

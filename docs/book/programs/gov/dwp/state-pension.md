@@ -325,7 +325,8 @@ The person must have reached State Pension age in that year and have the
 fitted BASIC or NEW type both then and in the simulated year. In a household,
 whole ages alone can leave the scheme uncertain for men born around 6 April
 1951 and women born around 6 April 1953. A complete split that matches the
-report resolves that uncertainty. An exact birth date takes precedence.
+report resolves that uncertainty. An exact birth date takes precedence,
+whichever year it is entered for.
 If the checks fail, the model uses the default split for that person.
 It warns about mismatched
 types and amounts on positive reports. Use NOT_SUPPLIED with two zeros for
