@@ -1006,12 +1006,13 @@ LONE_PARENT_OUTPUTS = (
         # 1,300 + 9,100 + 889.20 = 11,289.20 before 5 October and of
         # 15,331.16 after, so the model disregards £889.20 of WTC in both
         # segments, and the mask takes it away. The applicable amount
-        # (allowances/lone_parent/older.yaml) comes to £95.55 a week,
-        # £4,968.60, and withdrawal_rate.yaml tapers 65%.
+        # (allowances/lone_parent/older.yaml and child_or_young_person.yaml)
+        # comes to £95.55 + £87.88 a week, £9,538.36, and withdrawal_rate.yaml
+        # tapers 65%.
         # Before 5 October: 29,515.38 - 1,300 - 9,100 = 19,115.38, and an
-        # award of 10,400 - 0.65 * (19,115.38 - 4,968.60) = 1,204.59.
-        # After: 29,515.38 - 5,341.96 - 9,100 = 15,073.42, and 3,831.87.
-        # Combined, (182 * 1,204.59 + 183 * 3,831.87) / 365 = 2,521.83.
+        # award of 10,400 - 0.65 * (19,115.38 - 9,538.36) = 4,174.94.
+        # After: 29,515.38 - 5,341.96 - 9,100 = 15,073.42, and 6,802.21.
+        # Combined, (182 * 4,174.94 + 183 * 6,802.21) / 365 = 5,492.17.
         # Annual income: 29,515.38 - 3,326.52 - 9,100 = 17,088.86. The
         # model's own award adds 0.65 * 889.20 = 577.98 in each segment.
         (
@@ -1021,13 +1022,15 @@ LONE_PARENT_OUTPUTS = (
             1_300 + 2_026.52,
             [1_300, 1_300 + 4_041.96],
             17_088.86,
-            2_521.83,
-            3_099.81,
+            5_492.17,
+            6_070.15,
         ),
         # 2024, one segment and no accommodation disregard. Income comes to
         # 29,418.55 - 1,300 - 9,100 = 19,018.55 with WTC of £6,100.50 and
         # CTC of £4,004.05, and the award to 10,400 - 0.65 * (19,018.55 -
-        # 4,706) = 1,096.84, where the £90.50 allowance gives £4,706.
+        # 4,706) = 1,096.84, where the £90.50 allowance gives £4,706. In
+        # 2024-25 the two-child limit applied and the model adds no child
+        # amount.
         (2024, 6_100.50, 4_004.05, 1_300, [1_300], 19_018.55, 1_096.84, 1_674.82),
     ],
 )

@@ -120,7 +120,7 @@ def family(simulation, year):
 def test_family_premium_adds_to_applicable_amount(
     year, country, category, receipt, mainphase, carer
 ):
-    # A young parent's five-positive case is pre-closure. PIP uses a young
+    # A young parent's six-positive case is pre-closure. PIP uses a young
     # person and an adult parent; no implausible 17-year-old parent of a teen.
     age = 17 if year == 2015 and receipt != "pip" else 40
     common = {
@@ -147,6 +147,12 @@ def test_family_premium_adds_to_applicable_amount(
         if age == 17
         else p.allowances.lone_parent.older
     )
+    # Each unit has one child. At working age the model adds no child amount in
+    # the years with a two-child limit on 30 April: 2017-18 to 2025-26, and in
+    # Northern Ireland, where the limit began on 11 May 2017, from 2018-19.
+    first_limited = 2018 if country == "NORTHERN_IRELAND" else 2017
+    limited = first_limited <= year <= 2025
+    child_amount = 0 if limited else 52 * p.allowances.child_or_young_person
     child = 52 * p.premiums.disabled_child if receipt != "none" else 0
     esa = (
         52 * (p.allowances.lone_parent.older - p.allowances.lone_parent.younger)
@@ -164,7 +170,13 @@ def test_family_premium_adds_to_applicable_amount(
     ) == pytest.approx([esa, esa], abs=PENNY, rel=0)
     amount = simulation.calculate("housing_benefit_applicable_amount", year)
     expected = [
-        personal + common["adult_premium"] + value + child + esa + component
+        personal
+        + child_amount
+        + common["adult_premium"]
+        + value
+        + child
+        + esa
+        + component
         for value in expected_family
     ]
     assert amount == pytest.approx(expected, abs=PENNY, rel=0)
@@ -176,7 +188,14 @@ def test_family_premium_adds_to_applicable_amount(
     if year == 2015 and mainphase and carer and receipt == "dla":
         assert all(
             term > 0
-            for term in (personal, common["adult_premium"], ordinary, child, esa)
+            for term in (
+                personal,
+                child_amount,
+                common["adult_premium"],
+                ordinary,
+                child,
+                esa,
+            )
         )
 
 
