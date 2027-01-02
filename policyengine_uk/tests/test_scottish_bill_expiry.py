@@ -5,7 +5,10 @@ import pytest
 from policyengine_core.periods import instant
 
 from policyengine_uk import Simulation, parameters
-from policyengine_uk.data.economic_assumptions import uprate_council_tax
+from policyengine_uk.data.economic_assumptions import (
+    _reform_names_charge,
+    uprate_council_tax,
+)
 
 TAX = "gov.local_authorities.council_tax."
 
@@ -274,6 +277,78 @@ def test_zero_then_a_named_charge():
     for expected in (0.0000, 1000.0000, 1834.7400):
         old = step(old, p)
         assert old.household.council_tax.iloc[0] == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("stop", ["2027-12-31", "2028-12-31"])
+def test_charge_and_proportion_changed_in_a_built_tree(stop, reverse):
+    p = parameters.clone()
+    tax = p.gov.local_authorities.council_tax
+    dates = {"start": instant("2027-01-01"), "stop": instant(stop)}
+    tax.band_d.amounts.ABERDEEN_CITY.update(**dates, value=0.01)
+    tax.band_d.amounts.ANGUS.update(**dates, value=829.10)
+    tax.band_ratios.scotland.D.update(**dates, value=3)
+    councils = ["ABERDEEN_CITY", "ANGUS", "ANGUS", "GLASGOW_CITY"]
+    old = homes(2026, councils, "D", [1747.54, 1598.65, 799.325, 1706], reverse)
+    # LGFA 1992 ss 74 and 78: the year's charge times the year's proportion.
+    # Glasgow's charge isn't named: 1706 * 1.0386 / 1.0013 * 3, and then
+    # 1.0386 / 1.0017 more. The other two return to the forecast charge.
+    after = {
+        "2027-12-31": [1879.4100, 1719.2900, 859.6450, 1834.7368],
+        "2028-12-31": [0.0300, 2487.3000, 1243.6500, 5504.2105],
+    }
+    for expected in ([0.0300, 2487.3000, 1243.6500, 5308.6535], after[stop]):
+        old = step(old, p)
+        assert old.household.council_tax.tolist() == pytest.approx(expected, abs=0.001)
+        reports = [v / 2 for v in expected] + [0.0000] * 4
+        if reverse:
+            reports.reverse()
+        assert old.person.council_tax_benefit_reported.tolist() == pytest.approx(
+            reports, abs=0.001
+        )
+
+
+@pytest.mark.parametrize(
+    "charges, expected",
+    [
+        # 1706 * 1.0386 / 1.0013 to the penny, not 1000 grown.
+        ({2026: 1000}, [1000.0000, 1769.5500, 1834.7356]),
+        ({2026: 0, 2027: 1000}, [0.0000, 1000.0000, 1834.7400]),
+    ],
+)
+def test_charge_changed_in_a_built_tree_ends(charges, expected):
+    p = parameters.clone()
+    amount = p.gov.local_authorities.council_tax.band_d.amounts.GLASGOW_CITY
+    for year, value in charges.items():
+        amount.update(
+            start=instant(f"{year}-01-01"), stop=instant(f"{year}-12-31"), value=value
+        )
+    old = homes(2025, "GLASGOW_CITY", "D", [1611.00])
+    for bill in expected:
+        old = step(old, p)
+        assert old.household.council_tax.iloc[0] == pytest.approx(bill, abs=0.001)
+
+
+@pytest.mark.parametrize("growth", [None, 0.12, -0.05])
+def test_no_charge_is_named_without_a_charge_reform(growth):
+    p = parameters
+    if growth is not None:
+        path = "gov.economic_assumptions.yoy_growth.obr.council_tax."
+        p = Simulation(
+            reform={
+                path + nation: {"2027": growth, "2029": growth}
+                for nation in ("england", "scotland", "wales")
+            },
+            situation={"people": {"p": {"age": {2026: 35}}}},
+        ).tax_benefit_system.parameters
+    names = p.gov.local_authorities.council_tax.band_d.amounts.children
+    named = [
+        (name, year)
+        for name in names
+        for year in range(2015, 2032)
+        if _reform_names_charge(p, name, year)
+    ]
+    assert named == []
 
 
 def test_persistent_zero_and_reversal():
