@@ -7,7 +7,11 @@ from policyengine_core.periods import period as period_
 
 from policyengine_uk.utils.input_omissions import _record_omissions
 from policyengine_uk.model_api import WEEKS_IN_YEAR
-from policyengine_uk.utils.dates import yyyymmdd_to_grid_months
+from policyengine_uk.utils.dates import (
+    birth_instant_from_age,
+    grid_months_to_yyyymmdd,
+    yyyymmdd_to_grid_months,
+)
 from policyengine_uk.utils.household_subset import WHOLE_POPULATION
 from policyengine_uk.utils.state_pension_age import (
     age_attaining_pensionable_age,
@@ -1011,24 +1015,29 @@ def _split_cohort(person, period, when, current):
     given = _report_age_given(person, period, when)
     # A precise current date also identifies the cohort at observation.
     given &= ~_birth_date_given(person, period)
-    if given.any() and _worked_out_birth_conflicts(person, when):
-        given[:] = False
-    if given.all():
-        return person("state_pension_type", when), person("is_SP_age", when)
-
     # Reaching pension age before the new scheme is a property of the
-    # cohort. Move the October attainment test back by the elapsed months.
+    # cohort. A pension in payment for a year needs the age by its end, six
+    # months after October.
     elapsed = 12 * (period.start.year - when.start.year)
-    eligible = person("months_since_state_pension_age", period) >= elapsed
+    months = person("months_since_state_pension_age", period) - elapsed
+    if given.any():
+        # Work out each row from its own age at the report.
+        instants = birth_instant_from_age(
+            when.start.year,
+            person("age", when),
+            person("months_since_last_birthday", when),
+        )
+        dates = grid_months_to_yyyymmdd(instants)
+        timetable = person.simulation.tax_benefit_system.parameters(
+            when
+        ).gov.dwp.state_pension.age
+        male = person("is_male", when) & (dates < timetable.male.born_before)
+        attained = age_attaining_pensionable_age(timetable, instants, dates, male)
+        own = months_since_attaining(instants, when.start.year, attained)
+        months = np.where(given, own, months)
+    eligible = months >= -6
     kind = current.copy()
     kind[~eligible] = current.possible_values.NONE.index
-    if given.any():
-        # A birth date on a missing row cannot be validated against the
-        # default age. In that case retain the calculation-year cohort.
-        birth = person("date_of_birth", when)
-        if not np.any(~given & (birth > 0)):
-            kind[given] = person("state_pension_type", when)[given]
-            eligible = np.where(given, person("is_SP_age", when), eligible)
     return kind, eligible
 
 
