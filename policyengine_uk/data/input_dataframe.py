@@ -53,6 +53,7 @@ if TYPE_CHECKING:
 
 COLUMN_SEPARATOR = "__"
 DATA_YEAR_KEY = "policyengine_uk.data_year"
+OMISSIONS_KEY = "policyengine_uk.omissions_by_id"
 GROUP_ENTITIES = ("benunit", "household")
 # The identifier columns of the dataset tables. The tables take them from the
 # people, benefit units and households the frame describes, not from each
@@ -515,6 +516,17 @@ def dataset_from_input_dataframe(
         )
         for fiscal_year, tables in sorted(years.items())
     ]
+    # A slice can retain attrs for columns that are no longer present.
+    omissions = df.attrs.get(OMISSIONS_KEY, {})
+    if omissions:
+        for single in datasets:
+            year = single.time_period
+            single._unrelated_omissions = {
+                name: np.asarray(omissions[f"{name}__{year}"])
+                for table in single.tables
+                for name in table.columns
+                if f"{name}__{year}" in omissions and f"{name}__{year}" in df
+            }
     dataset = UKMultiYearDataset(datasets=datasets)
     if data_year is not None:
         # Earlier ISA observations can supply a later legacy year's exemption.

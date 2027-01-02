@@ -18,6 +18,7 @@ from policyengine_uk.utils.supplied_inputs import (
     reads_nonderived_value,
     redefines,
 )
+from policyengine_uk.utils.unrelated_inputs import told_not_supplied
 from policyengine_uk.variables.gov.hmrc.income_tax.allowances.gift_aid import (
     gift_aid_grossed_up,
 )
@@ -135,8 +136,11 @@ def _rule(population, name, period, stored):
     holder = population.get_holder(name)
     # The second test finds a total that a scenario stored (set_model_value),
     # which can be a penny from its parts.
-    if is_supplied_input(population, name, period, stored) or reads_nonderived_value(
-        holder, period, simulation.branch_name
+    # The storage flag covers the entire array, including households that
+    # supplied no total and still need their parts added in full precision.
+    if is_supplied_input(population, name, period, stored) or (
+        reads_nonderived_value(holder, period, simulation.branch_name)
+        and not told_not_supplied(population, name, period)
     ):
         return None
     if name in FORMULAS:

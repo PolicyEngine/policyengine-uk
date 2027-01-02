@@ -88,6 +88,7 @@ from policyengine_uk.data.savings_income_projection import (
 )
 from policyengine_uk.data.input_dataframe import (
     DATA_YEAR_KEY,
+    OMISSIONS_KEY,
     dataset_from_input_dataframe,
     hold_identifiers_in,
     with_identifiers_in_each_year,
@@ -2453,6 +2454,16 @@ class Simulation(CoreSimulation):
         if gross_mode:
             translate_stored_savings(to_gross=False)
 
+        # Replaying a column replaces its input and clears any earlier note.
+        omissions = df.attrs.get(OMISSIONS_KEY, {})
+        for name, time_period, _ in replayed:
+            column = f"{name}__{time_period}"
+            if column in omissions:
+                when = period_(time_period)
+                record_omissions_by_id(
+                    self, {name: omissions[column]}, when.start.year, period=when
+                )
+
     def _complete_state_pension_components_for_export(self) -> None:
         """Keep annual State Pension component exports together."""
         components = (
@@ -2541,6 +2552,22 @@ class Simulation(CoreSimulation):
         )
         if built_from_data(self):
             frame.attrs[DATA_YEAR_KEY] = int(min(self.dataset.years))
+        if getattr(self, "_has_unrelated_omissions", False):
+            omissions = {}
+            for column in frame.columns:
+                name, separator, text = column.partition("__")
+                if not separator or name not in self.tax_benefit_system.variables:
+                    continue
+                holder = self.get_holder(name)
+                when = period_(text)
+                missing = unrelated_rows(holder, when, self.branch_name)
+                if missing is not None:
+                    entity = holder.population.entity.key
+                    ids = self.calculate(f"{entity}_id", when.start.year)
+                    # Plain lists keep pandas attrs comparable and serializable.
+                    omissions[column] = np.asarray(ids)[missing].tolist()
+            if omissions:
+                frame.attrs[OMISSIONS_KEY] = omissions
         return frame
 
     def build_from_dataset(self, dataset: Dataset) -> None:
@@ -2720,15 +2747,11 @@ class Simulation(CoreSimulation):
             dataset: UKSingleYearDataset containing one year of data
         """
 
-        # The snapshot of a situation says who was given nothing for an input.
-        omissions = getattr(dataset, "_unrelated_omissions", None)
-        year = int(dataset.time_period)
         dataset = self._extend_dataset_with_cgt_provenance(dataset)
         _pre_encode_enum_columns(dataset, self.tax_benefit_system)
         self.dataset = dataset
         self.build_from_multi_year_dataset(dataset)
         self._restore_cgt_extension_provenance(dataset)
-        record_omissions_by_id(self, omissions, year)
 
     def build_from_multi_year_dataset(self, dataset: UKMultiYearDataset) -> None:
         """Build simulation from a multi-year UK dataset.
@@ -2795,6 +2818,9 @@ class Simulation(CoreSimulation):
                         # does, the one the collision check checked.
                         values = whole_identifiers(variable, values, year)
                     self.set_input(variable, year, values)
+            record_omissions_by_id(
+                self, getattr(dataset[year], "_unrelated_omissions", None), year
+            )
 
         # Retain the dataset actually loaded, including the copied base amounts
         # and price declaration when economic assumptions were disabled.

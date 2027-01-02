@@ -141,16 +141,18 @@ def omissions_by_id(simulation, year) -> dict:
     return result
 
 
-def record_omissions_by_id(simulation, omissions, year) -> None:
-    """Record ``omissions_by_id`` in a simulation built from the snapshot, for
-    every year its loader projected the inputs to."""
+def record_omissions_by_id(simulation, omissions, year, *, period=None) -> None:
+    """Restore omissions for just this input period, matching rows by ID."""
+    when = period_(year) if period is None else period
     for name, missing in (omissions or {}).items():
         holder = simulation.get_holder(name)
+        if when not in holder.get_input_periods("default"):
+            continue
         entity = holder.population.entity.key
         rows = np.isin(np.asarray(simulation.calculate(f"{entity}_id", year)), missing)
-        kept = {("default", when): rows for when in holder.get_input_periods("default")}
-        if rows.any() and kept:
-            setattr(holder, ATTRIBUTE, kept)
+        if rows.any():
+            kept = getattr(holder, ATTRIBUTE, None) or {}
+            setattr(holder, ATTRIBUTE, {**kept, ("default", when): rows})
             simulation._has_unrelated_omissions = True
 
 
