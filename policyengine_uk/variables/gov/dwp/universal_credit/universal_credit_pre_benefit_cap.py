@@ -39,7 +39,11 @@ class universal_credit_pre_benefit_cap(Variable):
             varies = (np.abs(disability) > HALF_PENNY).any(axis=0)
             before = award_before_student_income(benunit, period, parameters)
             student = benunit("uc_student_income_reduction", period)
-            monthly = max_(0, before - np.round(student.astype(float), 2))
-            award = where(varies, np.round(monthly, 2), award)
+            monthly = np.round(max_(0, before - np.round(student.astype(float), 2)), 2)
+            # Each month rounds the maximum, the childcare, the taper and other
+            # income. A larger difference comes from a reform of the reduction.
+            pennies = MONTHS_IN_YEAR * 4 * HALF_PENNY + 0.001
+            varies &= np.abs(monthly - award) < pennies
+            award = where(varies, monthly, award)
         forgoes = benunit("forgoes_universal_credit_for_tax_free_childcare", period)
         return where(forgoes, 0, award)
