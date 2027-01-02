@@ -210,11 +210,11 @@ def _applicable_amount_too_low(benunit, period, parameters, decision, esa, past_
         hb_claimant_limited_capability(benunit, period) & ~component_possible
     )
     # Para 22(1) precludes an ordinary premium beside the component, even
-    # where the other partner has credits but no decision.
+    # where the other partner has credits but no decision. Keep the existing
+    # checks for a lower personal allowance rather than presuming it is missing.
     return where(
-        component_in_amount,
-        lower_allowance
-        | benunit.any(person("is_child_or_young_person_for_housing_benefit", period)),
+        component_in_amount & ~lower_allowance,
+        benunit.any(person("is_child_or_young_person_for_housing_benefit", period)),
         too_low | (benunit.any(claimant & qualifies) & ~has_premium & ~ruled_out),
     )
 
