@@ -31,8 +31,14 @@ class universal_credit_pre_benefit_cap(Variable):
             "uc_income_reduction", period
         )
         disability = disabled_child_adjustment(benunit, period, parameters)
-        if disability is not None and not supplied(
-            benunit, period, ["uc_income_reduction"]
+        reduction = benunit.simulation.tax_benefit_system.variables[
+            "uc_income_reduction"
+        ]
+        if (
+            disability is not None
+            and reduction.baseline_variable is None
+            and not reduction.is_neutralized
+            and not supplied(benunit, period, ["uc_income_reduction"])
         ):
             # Rounding each month's maximum can add pennies to the award.
             # Pay those here, without reporting a negative income reduction.

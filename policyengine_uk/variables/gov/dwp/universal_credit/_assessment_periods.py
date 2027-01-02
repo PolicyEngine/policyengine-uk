@@ -217,6 +217,8 @@ def monthly_award_before_student_income(benunit, period, parameters):
     """Round each reg. 22 deduction separately under regs. 6 and 73."""
     p = parameters(period).gov.dwp.universal_credit.means_test
     maximum = benunit("uc_maximum_amount", period).astype(np.float64)
+    # Without entitlement there is no maximum for a month's addition to raise.
+    entitled = maximum > 0
     maximum = maximum + allowance_adjustment_by_period(benunit, period, parameters)
     disability = disabled_child_adjustment(benunit, period, parameters)
     childcare = childcare_adjustment(benunit, period, parameters, disability)
@@ -261,7 +263,7 @@ def monthly_award_before_student_income(benunit, period, parameters):
     if disability is not None:
         exact = assessment_earnings(benunit, period, parameters)
         taper = where(varies, rounded_taper(exact, p.reduction_rate), taper)
-    return max_(
+    return entitled * max_(
         0,
         nearest_penny(maximum / MONTHS_IN_YEAR)
         - taper
