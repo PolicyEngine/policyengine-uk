@@ -4,6 +4,7 @@ import pytest
 from policyengine_core.reforms import Reform
 
 from policyengine_uk import Simulation
+from policyengine_uk.utils.scenario import Scenario
 
 pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
 
@@ -238,11 +239,83 @@ def test_zero_middle_rate():
     assert lower[1] == pytest.approx(1977.4800, abs=0.001)  # 12 * 164.79
 
 
-def test_scottish_passport():
-    sim = Simulation(situation=family(9883.68, "HIGHER", 993.20, scotland=True))
-    payment = sim.calculate("scottish_child_payment", 2026)
-    # Known annual reading (#4153). Two UC months trigger a full year.
-    assert payment[1] == pytest.approx(1466.4000, abs=0.001)  # 52 * 28.20
+@pytest.mark.parametrize(
+    "year, age, pension, amount, months, expected",
+    [
+        # SSI 2020/351 regs 19(2)(d) and 20(1): a week that the award covers in
+        # part counts. 30 days from 6 April are five weeks and 61 are nine.
+        (2026, 9, 9883.68, 496.60, 1, 141.0000),  # 5 * 28.20
+        (2026, 9, 9883.68, 993.20, 2, 253.8000),  # 9 * 28.20
+        (2026, 9, 9883.68, 2979.60, 6, 761.4000),  # 27 * 28.20
+        (2026, 9, 9883.68, 5959.20, 12, 1466.4000),  # 52 * 28.20
+        # Without the addition the award lasts all year.
+        (2026, 9, 0, 496.60, 12, 1466.4000),
+        # £20 for children under six, and from 14 November 2022 £25 for
+        # children under 16: 32 weeks, then 20.
+        (2022, 4, 8400, 1201.20, 3, 260.0000),  # 13 * 20
+        (2022, 9, 8400, 1201.20, 3, 0.0000),
+        (2022, 4, 8400, 4004.00, 10, 940.0000),  # 32 * 20 + 12 * 25
+        (2022, 9, 8400, 4004.00, 10, 300.0000),  # 12 * 25
+        (2022, 9, 8400, 4804.80, 12, 500.0000),  # 20 * 25
+    ],
+)
+def test_scottish_child_payment_for_the_weeks_of_the_award(
+    year, age, pension, amount, months, expected
+):
+    sim = Simulation(
+        situation=family(pension, "HIGHER", amount, year=year, age=age, scotland=True)
+    )
+    assert sim.calculate("num_uc_award_months", year)[0] == months
+    assert sim.calculate("scottish_child_payment", year)[1] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "amount, expected",
+    [(993.20, 360.0000), (5959.20, 2080.0000)],  # 9 * 40, 52 * 40
+)
+def test_baby_bonus_for_the_weeks_of_the_award(amount, expected):
+    bonus = "gov.contrib.scotland.scottish_child_payment."
+    scenario = Scenario(
+        applied_before_data_load=True,
+        parameter_changes={bonus + "in_effect": True, bonus + "under_one": 40},
+    )
+    sim = Simulation(
+        situation=family(9883.68, "HIGHER", amount, age=0, scotland=True),
+        scenario=scenario,
+    )
+    assert sim.calculate("scottish_child_payment", 2026)[1] == pytest.approx(
+        expected, abs=0.001
+    )
+
+
+@pytest.mark.parametrize("scotland", [False, True])
+def test_childcare_choice_counts_the_weeks_of_the_award(scotland):
+    """One month of Universal Credit brings £141 of Scottish Child Payment, not
+    £1,466.40, so a top-up of £1,000 (20% of £5,000) is worth more."""
+    facts = family(14400, "HIGHER", 496.60, age=8, scotland=scotland)
+    facts["people"]["parent"]["employment_income"] = {2026: 12000}
+    facts["people"]["parent"]["employment_income_tax_paid"] = {2026: 0}
+    facts["people"]["child"]["childcare_expenses"] = {2026: 5000}
+    facts["people"]["child"]["tax_free_childcare_uses_qualifying_provider"] = {
+        2026: True
+    }
+    sim = Simulation(situation=facts)
+    assert sim.calculate("tax_free_childcare", 2026).sum() == pytest.approx(
+        1000.0000, abs=0.001
+    )
+    assert sim.calculate("universal_credit", 2026)[0] == 0
+    assert sim.calculate("scottish_child_payment", 2026).sum() == 0
+
+
+def test_supplied_award_counts_for_the_year():
+    facts = family(9883.68, "HIGHER", 993.20, scotland=True)
+    for name in ("universal_credit", "universal_credit_pre_benefit_cap"):
+        facts["benunits"]["family"].pop("universal_credit", None)
+        facts["benunits"]["family"][name] = {2026: 839.82}
+        sim = Simulation(situation=facts)
+        assert sim.calculate("num_uc_award_months", 2026)[0] == 12
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -352,6 +425,22 @@ def test_scottish_council_tax_reduction(pay, pension, amount, expected):
     facts["people"]["parent"].update(age={2026: 40}, employment_income={2026: pay})
     sim = Simulation(situation=facts)
     assert sim.calculate(RELEVANT, 2026)[0] == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "childcare, expected",
+    [
+        # 85% of a month's 804.30 is 683.655, which rounds up (UC reg 6).
+        (9651.59, 12880.5000),  # 12 * (303.94 + 683.65) + 2 * 514.71
+        (9651.60, 12880.6200),  # 12 * (303.94 + 683.66) + 2 * 514.71
+    ],
+)
+def test_scottish_council_tax_reduction_rounds_childcare(childcare, expected):
+    facts = family(0, "HIGHER", 993.20, age=8, scotland=True)
+    facts["people"]["parent"]["employment_income"] = {2026: 6000}
+    facts["people"]["child"]["childcare_expenses"] = {2026: childcare}
+    sim = Simulation(situation=facts)
+    assert sim.calculate(RELEVANT, 2026)[0] == pytest.approx(expected, abs=0.002)
 
 
 @pytest.mark.parametrize(

@@ -169,6 +169,25 @@ def element_adjustment(benunit, period, parameters):
     return disability if childcare is None else disability + childcare
 
 
+def varies_by_month(benunit, period, disability):
+    """The entitled families whose disabled child's addition covers some months.
+    Without entitlement there is no maximum for a month's addition to raise."""
+    entitled = benunit("uc_maximum_amount", period) > 0
+    return entitled & (np.abs(disability) > HALF_PENNY).any(axis=0)
+
+
+def childcare_rounding(benunit, period, parameters, disability):
+    """What regs 6 and 34 add by rounding each month's childcare to a penny, in
+    annual units. Only where a disabled child's addition covers some months."""
+    costs = benunit("uc_childcare_element", period).astype(float)
+    change = childcare_adjustment(benunit, period, parameters, disability)
+    if change is not None:
+        costs = costs + change
+    exact = childcare_to_round(benunit, period, parameters, costs)
+    rounded = nearest_penny(exact / MONTHS_IN_YEAR) * MONTHS_IN_YEAR
+    return where(varies_by_month(benunit, period, disability), rounded - costs, 0)
+
+
 def assessment_earnings(benunit, period, parameters):
     """Rebuild the claimants' earnings before subtracting the allowance."""
     person = benunit.members
@@ -226,16 +245,11 @@ def monthly_award_before_student_income(benunit, period, parameters):
     if childcare is not None:
         maximum = maximum + childcare
     if disability is not None:
-        varies = entitled & (np.abs(disability) > HALF_PENNY).any(axis=0)
+        varies = varies_by_month(benunit, period, disability)
         maximum = maximum + disability * entitled
-        # Reg 34. Round the covered charge before adding it to the other
-        # elements, which can themselves have fractional projected rates.
-        costs = benunit("uc_childcare_element", period).astype(float)
-        if childcare is not None:
-            costs = costs + childcare
-        exact = childcare_to_round(benunit, period, parameters, costs)
-        rounded = nearest_penny(exact / MONTHS_IN_YEAR) * MONTHS_IN_YEAR
-        maximum = maximum + where(varies, rounded - costs, 0)
+        # Round the covered charge before adding it to the other elements,
+        # which can themselves have fractional projected rates.
+        maximum = maximum + childcare_rounding(benunit, period, parameters, disability)
     earnings = benunit("uc_earned_income", period).astype(np.float64)
     # A total that a caller supplies stands, and holds no student income.
     counted = benunit.sum(counted_student_income(benunit, period, parameters))
@@ -295,6 +309,24 @@ def award_before_student_income(benunit, period, parameters):
     return monthly * MONTHS_IN_YEAR
 
 
+def award_adds_up_months(benunit, period, parameters):
+    """The families whose award is the sum of its months because a disabled
+    child's addition covers some of them. An income reduction that a caller
+    supplies, or that a reform replaces or switches off, stands for the year."""
+    nobody = np.zeros(benunit.count, dtype=bool)
+    disability = disabled_child_adjustment(benunit, period, parameters)
+    if disability is None:
+        return nobody
+    reduction = benunit.simulation.tax_benefit_system.variables["uc_income_reduction"]
+    if (
+        reduction.baseline_variable is not None
+        or reduction.is_neutralized
+        or supplied(benunit, period, ["uc_income_reduction"])
+    ):
+        return nobody
+    return varies_by_month(benunit, period, disability)
+
+
 def award_if_claimed(benunit, period, parameters):
     """The award before the benefit cap for a family that claims: the maximum
     less the income reduction, or the sum of the months' awards where a disabled
@@ -302,17 +334,9 @@ def award_if_claimed(benunit, period, parameters):
     pennies more than the maximum."""
     maximum = benunit("uc_maximum_amount", period)
     award = maximum - benunit("uc_income_reduction", period)
-    disability = disabled_child_adjustment(benunit, period, parameters)
-    if disability is None:
+    varies = award_adds_up_months(benunit, period, parameters)
+    if not varies.any():
         return award
-    reduction = benunit.simulation.tax_benefit_system.variables["uc_income_reduction"]
-    if (
-        reduction.baseline_variable is not None
-        or reduction.is_neutralized
-        or supplied(benunit, period, ["uc_income_reduction"])
-    ):
-        return award
-    varies = (maximum > 0) & (np.abs(disability) > HALF_PENNY).any(axis=0)
     before = award_before_student_income(benunit, period, parameters)
     student = benunit("uc_student_income_reduction", period).astype(float)
     monthly = np.round(max_(0, before - np.round(student, 2)), 2)
@@ -379,15 +403,22 @@ def periods_with_an_award(benunit, period, parameters):
 
 def periods_in_payment(benunit, period, parameters):
     """Whether Universal Credit is in payment in each assessment period of a
-    year. Only a year in which the income floor came back needs the periods. A
-    payment that a caller enters stands for the whole year."""
+    year. Only a year in which the income floor came back needs the periods, and
+    a family with a disabled child's addition in some of them. A payment that a
+    caller enters stands for the whole year."""
     payment = benunit("universal_credit", period)
     whole_year = np.repeat((payment > 0)[None, :], MONTHS_IN_YEAR, axis=0)
-    if not 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR or supplied(
-        benunit, period, ["universal_credit"]
-    ):
+    if supplied(benunit, period, ["universal_credit"]):
         return whole_year
-    return whole_year & periods_with_an_award(benunit, period, parameters)
+    if 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR:
+        return whole_year & periods_with_an_award(benunit, period, parameters)
+    if stands_as_supplied(benunit, period, ["universal_credit_pre_benefit_cap"]):
+        return whole_year
+    varies = award_adds_up_months(benunit, period, parameters)
+    if not varies.any():
+        return whole_year
+    awarded = periods_with_an_award(benunit, period, parameters)
+    return whole_year & (awarded | ~varies)
 
 
 def adds_up(amounts, total, benunit, period):

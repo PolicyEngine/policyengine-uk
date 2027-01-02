@@ -3,6 +3,7 @@
 import numpy as np
 from policyengine_core.model_api import MONTHS_IN_YEAR
 from policyengine_uk.model_api import WEEKS_IN_YEAR
+from policyengine_uk.utils.uc_suspension import suspended_months
 
 
 def uc_weeks(months):
@@ -46,14 +47,40 @@ def other_qualifying_benefit(benunit, period, qb):
     )
 
 
-def annual_scottish_child_payment(scp, age):
-    """A year's payment for a child of each ``age`` whose family qualifies.
+def qualifying_months(person, period, parameters):
+    """Months from April for which each person's family has a qualifying benefit.
+
+    A Universal Credit award can last for some months only (regs 19(2)(d) and
+    20(1)). Every other benefit counts for the year, and so does a family that
+    a caller marks as eligible without an award.
+    """
+    benunit = person.benunit
+    scp = parameters(period).gov.social_security_scotland.scottish_child_payment
+    months = benunit("num_uc_award_months", period)
+    whole_year = other_qualifying_benefit(benunit, period, scp.qualifying_benefits)
+    if not 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR:
+        whole_year = whole_year | (months == 0)
+    return np.where(whole_year, MONTHS_IN_YEAR, months)
+
+
+def weeks_by_terms(scp, months):
+    """The weeks of an award of ``months`` from April that fall before the later
+    terms, and those that fall under them."""
+    weeks = uc_weeks(months)
+    earlier = WEEKS_IN_YEAR - scp.later_terms.weeks
+    return np.minimum(weeks, earlier), np.maximum(weeks - earlier, 0)
+
+
+def annual_scottish_child_payment(scp, age, months):
+    """A year's payment for a child of each ``age`` whose family qualifies for
+    ``months`` from April.
 
     ``scp`` is the ``scottish_child_payment`` parameter node. The rate and age
     limit in force at the start of the year cover every week except
     ``later_terms.weeks``, which take the later terms' rate and age limit.
     """
     later = scp.later_terms
-    return (WEEKS_IN_YEAR - later.weeks) * scp.amount * (
+    earlier_weeks, later_weeks = weeks_by_terms(scp, months)
+    return earlier_weeks * scp.amount * (
         age < scp.max_age
-    ) + later.weeks * later.amount * (age < later.max_age)
+    ) + later_weeks * later.amount * (age < later.max_age)

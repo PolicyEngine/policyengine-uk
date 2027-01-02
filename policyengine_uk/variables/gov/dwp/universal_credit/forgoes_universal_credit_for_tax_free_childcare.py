@@ -2,9 +2,9 @@ from policyengine_uk.model_api import *
 from policyengine_uk.utils.uc_suspension import suspended_months
 from policyengine_uk.utils.scottish_child_payment import (
     annual_scottish_child_payment,
-    uc_weeks,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    award_adds_up_months,
     award_if_claimed,
     periods_with_an_award,
 )
@@ -72,18 +72,24 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
         scp = parameters(period).gov.social_security_scotland.scottish_child_payment
         person = benunit.members
         in_scotland = person.household("country", period).decode_to_str() == "SCOTLAND"
+        by_month = award_adds_up_months(benunit, period, parameters)
+        if 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR:
+            by_month = np.ones(benunit.count, dtype=bool)
+        months = np.full(benunit.count, MONTHS_IN_YEAR)
+        if by_month.any():
+            awarded = periods_with_an_award(benunit, period, parameters).sum(axis=0)
+            months = where(by_month, awarded, months)
         scp_from_claim = (
             benunit.sum(
-                annual_scottish_child_payment(scp, person("age", period))
+                annual_scottish_child_payment(
+                    scp, person("age", period), benunit.project(months)
+                )
                 * in_scotland
                 * person("is_scp_eligible_child", period)
                 * person("would_claim_scp", period)
             )
             * scp.qualifying_benefits.universal_credit
         )
-        if 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR:
-            months = periods_with_an_award(benunit, period, parameters).sum(axis=0)
-            scp_from_claim = scp_from_claim * uc_weeks(months) / WEEKS_IN_YEAR
         top_up = add(benunit, period, ["tax_free_childcare_without_universal_credit"])
         esa_payable = person("esa_income_payable_share", period) > 0
         esa_award = benunit.sum(person("esa_income_reported", period) * esa_payable)

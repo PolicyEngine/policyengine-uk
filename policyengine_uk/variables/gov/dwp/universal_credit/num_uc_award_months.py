@@ -10,9 +10,11 @@ class num_uc_award_months(Variable):
     label = "Months with a Universal Credit award"
     definition_period = YEAR
     documentation = (
-        "During the partial floor suspension, count positive monthly awards "
-        "before the annual cap and deductions for families receiving Universal "
-        "Credit. An entered annual payment counts throughout the year."
+        "For families receiving Universal Credit, count positive monthly awards "
+        "before the annual cap and deductions during the partial floor "
+        "suspension, and where a disabled child's addition covers some months. "
+        "Any other award, and an entered annual payment, counts throughout the "
+        "year."
     )
     reference = "https://www.legislation.gov.uk/uksi/2021/807/regulation/2"
 

@@ -1,9 +1,7 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.uc_suspension import suspended_months
 from policyengine_uk.utils.scottish_child_payment import (
     annual_scottish_child_payment,
-    other_qualifying_benefit,
-    uc_weeks,
+    qualifying_months,
 )
 
 
@@ -15,7 +13,8 @@ class scottish_child_payment(Variable):
         "Where the rate or the age limit changes partway through a year, the "
         "weeks after the change take the later terms: seven weeks at the start "
         "of the scheme in 2020-21, and 20 weeks at £25 for children under 16 "
-        "in 2022-23."
+        "in 2022-23. A Universal Credit award that lasts for some months of "
+        "the year pays for its own weeks."
     )
     entity = Person
     definition_period = YEAR
@@ -30,14 +29,8 @@ class scottish_child_payment(Variable):
     def formula(person, period, parameters):
         # Get SCP parameters
         p = parameters(period).gov.social_security_scotland.scottish_child_payment
-        annual_amount = annual_scottish_child_payment(p, person("age", period))
-
-        if 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR:
-            months = person.benunit("num_uc_award_months", period)
-            other = other_qualifying_benefit(
-                person.benunit, period, p.qualifying_benefits
-            )
-            annual_amount = where(other, annual_amount, p.amount * uc_weeks(months))
+        months = qualifying_months(person, period, parameters)
+        annual_amount = annual_scottish_child_payment(p, person("age", period), months)
 
         # Child-level take-up (generated stochastically in dataset)
         would_claim = person("would_claim_scp", period)

@@ -9,6 +9,8 @@ from policyengine_uk.variables.gov.local_authorities.council_tax_reduction.confi
     is_scotland_scheme,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    childcare_rounding,
+    disabled_child_adjustment,
     element_adjustment,
     spread_over_awards,
 )
@@ -44,6 +46,11 @@ def monthly_elements(benunit, period, parameters):
         change = element_adjustment(group, period, parameters)
         if change is not None:
             amounts = amounts + change
+        disability = disabled_child_adjustment(group, period, parameters)
+        if disability is not None:
+            amounts = amounts + childcare_rounding(
+                group, period, parameters, disability
+            )
         return np.broadcast_to(amounts, (MONTHS_IN_YEAR, group.count)) / MONTHS_IN_YEAR
 
     parts = september_parts(benunit, period, elements)

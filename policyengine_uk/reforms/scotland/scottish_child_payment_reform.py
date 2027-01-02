@@ -1,6 +1,10 @@
 from policyengine_uk.model_api import *
 from policyengine_core.periods import period as period_
-from policyengine_uk.utils.scottish_child_payment import annual_scottish_child_payment
+from policyengine_uk.utils.scottish_child_payment import (
+    annual_scottish_child_payment,
+    qualifying_months,
+    weeks_by_terms,
+)
 
 
 def create_scottish_child_payment_baby_bonus_reform() -> Reform:
@@ -41,7 +45,8 @@ def create_scottish_child_payment_baby_bonus_reform() -> Reform:
             # Get base SCP rate
             p = parameters(period).gov.social_security_scotland.scottish_child_payment
             age = person("age", period)
-            base_annual = annual_scottish_child_payment(p, age)
+            months = qualifying_months(person, period, parameters)
+            base_annual = annual_scottish_child_payment(p, age, months)
 
             # Get reform parameters
             scp_reform = parameters(period).gov.contrib.scotland.scottish_child_payment
@@ -49,10 +54,10 @@ def create_scottish_child_payment_baby_bonus_reform() -> Reform:
             under_one = scp_reform.under_one
 
             # The weeks in which the scheme pays: seven in 2020-21, when it began.
-            later = p.later_terms
-            weeks_payable = (WEEKS_IN_YEAR - later.weeks) * (
-                p.amount > 0
-            ) + later.weeks * (later.amount > 0)
+            earlier_weeks, later_weeks = weeks_by_terms(p, months)
+            weeks_payable = earlier_weeks * (p.amount > 0) + later_weeks * (
+                p.later_terms.amount > 0
+            )
 
             # For under-1s when reform in effect: use under_one total
             # With no positive bonus rate, keep both ordinary rate periods.

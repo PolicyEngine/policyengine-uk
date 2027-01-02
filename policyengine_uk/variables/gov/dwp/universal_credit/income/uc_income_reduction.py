@@ -93,8 +93,9 @@ class uc_income_reduction(Variable):
         # In 2021-22 the temporary increase and the suspension of the minimum
         # income floor ended within the year, so an award can last for some
         # assessment periods only. It is their sum, as for families with student
-        # income. Every other family keeps the annual calculation, including
-        # those in a mixed simulation.
+        # income and those with a disabled child's addition in some periods.
+        # Every other family keeps the annual calculation, including those in a
+        # mixed simulation.
         changes = 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR
         monthly = changes | (student_income > 0)
         disability = disabled_child_adjustment(benunit, period, parameters)

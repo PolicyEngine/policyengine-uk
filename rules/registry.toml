@@ -1806,7 +1806,7 @@ reason = "A reform can replace the earnings calculation at any stage. Check the 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
 path = "policyengine_uk/variables/gov/dwp/universal_credit/_assessment_periods.py"
-function = "award_if_claimed"
+function = "award_adds_up_months"
 finding = "benunit.simulation.tax_benefit_system.variables['uc_income_reduction']"
 reason = "A reform can replace or switch off the income reduction. Its yearly amount then stands, and the size of the difference from the months' awards doesn't show that."
 
