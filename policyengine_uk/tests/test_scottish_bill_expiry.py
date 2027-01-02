@@ -451,7 +451,13 @@ def test_frozen_bill_that_came_to_the_named_charge(share, band, part):
 
 @pytest.mark.parametrize(
     "charge, expected",
-    [(1363.80, 1715.1152), (1363.84, 1715.0648), (1373.82, 1702.6059)],
+    [
+        (1363.80, 1715.1152),
+        (1363.84, 1715.0648),
+        (1373.82, 1702.6059),
+        (1378.99, 1696.2226),
+        (1515.35, 1543.5868),
+    ],
 )
 def test_frozen_bill_close_to_the_named_charge(charge, expected):
     """1363.82 x 1715.09 / charge. National growth would give £1,461.15."""
@@ -473,10 +479,9 @@ def test_frozen_bill_close_to_the_named_charge(charge, expected):
 @pytest.mark.parametrize(
     "growth, charge, first, second",
     [
-        # National growth of 1.0386 / 1.0013 follows. The bill was never a
-        # share of a penny or of £5,000.
-        (0, 0.01, 1611.0000, 1671.0123),
-        (0.02, 5000, 1643.2200, 1704.4325),
+        # The next charge is due in full: 1706 x 1.0386 / 1.0013, or £1,000.
+        (0, 0.01, 1611.0000, 1769.5500),
+        (0.02, 5000, 1643.2200, 1769.5500),
     ],
 )
 def test_limit_keeps_a_bill_off_the_named_charge(growth, charge, first, second, later):
@@ -494,9 +499,40 @@ def test_limit_keeps_a_bill_off_the_named_charge(growth, charge, first, second, 
             start=instant("2026-01-01"), stop=instant("2026-12-31"), value=value
         )
     old = homes(2025, "GLASGOW_CITY", "D", [1611.00])
-    for bill in (first, second):
+    for bill in (first, later or second):
         old = step(old, p)
         assert old.household.council_tax.iloc[0] == pytest.approx(bill, abs=0.001)
+
+
+@pytest.mark.parametrize("growth", [0, 0.01])
+@pytest.mark.parametrize("share", [1, 0.75])
+def test_move_after_a_limit_has_ended(growth, share):
+    """Fife's forecast is 1573.70 x 1.0386 / 1.0013. Moray's own bill stays lower."""
+    p = parameters.clone()
+    for name, value in (("in_effect", True), ("maximum_bill_growth", growth)):
+        p.get_child(CAP_PATH + "." + name).update(
+            start=instant("2026-01-01"), stop=instant("2026-12-31"), value=value
+        )
+    first = 1573.76 * share * (1 + growth)
+    old = step(homes(2025, "MORAY", "D", [1573.76 * share] * 2), p)
+    assert old.household.council_tax.tolist() == pytest.approx([first] * 2, abs=0.001)
+    new = step(old, p, local_authority=["FIFE", "MORAY"])
+    assert new.household.council_tax.tolist() == pytest.approx(
+        [1632.32 * share, first * 1.0386 / 1.0013], abs=0.01
+    )
+
+
+def test_named_charge_after_a_capped_one():
+    """Moray: £1,750.39 in 2026 beside a cap of 10%, then £1,000."""
+    p = named_charges({"MORAY": {"2026": 1750.39, "2027": 1000}})
+    for name, value in (("in_effect", True), ("maximum_bill_growth", 0.1)):
+        p.get_child(CAP_PATH + "." + name).update(
+            start=instant("2026-01-01"), stop=instant("2026-12-31"), value=value
+        )
+    old = homes(2025, "MORAY", "D", [1573.76, 1180.32])
+    for bills in ([1731.1360, 1298.3520], [1000.0000, 750.0000]):
+        old = step(old, p)
+        assert old.household.council_tax.tolist() == pytest.approx(bills, abs=0.001)
 
 
 def test_return_to_the_forecast_after_growth_changed_in_a_built_tree():

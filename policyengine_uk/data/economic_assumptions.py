@@ -1397,16 +1397,18 @@ def _local_charges(parameters, councils, year, with_forecast, arrived=None):
     return charges.where(charges.notna() | ~with_forecast, grown)
 
 
-def _bill_follows_charge(parameters, councils, bands, reduced, bills, year):
-    """Whether a bill is within 1% of the council's charge for its band, whole
-    or with a discount of a quarter or a half (LGFA 1992 s 79)."""
+def _bill_follows_charge(parameters, councils, bands, reduced, bills, year, slack):
+    """Whether a bill is close to the council's charge for its band, whole or
+    with a discount of a quarter or a half (LGFA 1992 s 79). ``slack`` is the
+    relative distance allowed."""
     amounts = parameters.gov.local_authorities.council_tax.band_d.amounts
     charge = councils.map(
         {name: amounts.children[name](str(year)) for name in councils.unique()}
     ).astype(float)
     nation = pd.Series("scotland", index=councils.index)
     whole = charge * _band_proportions(parameters, nation, bands, reduced, year)
-    return sum((bills / whole - part).abs() < part / 100 for part in (1, 0.75, 0.5)) > 0
+    shares = bills / whole
+    return sum((shares - part).abs() < part * slack for part in (1, 0.75, 0.5)) > 0
 
 
 def _band_proportions(parameters, nations, bands, reduced, year):
@@ -1452,6 +1454,11 @@ def uprate_council_tax(
     previous_basis = getattr(previous_year, "_council_tax_basis", None)
     previous_off_charge = getattr(previous_year, "_council_tax_off_charge", None)
     off_charge = pd.Series(False, index=region.index)
+    # What a home would pay without the limits so far, relative to its bill.
+    held = pd.Series(
+        getattr(previous_year, "_council_tax_held", np.ones(len(region))),
+        index=region.index,
+    )
     if "local_authority" in current_year.household:
         # Use the ratio, not the level, to preserve the stored bill's band
         # and discounts. A projected or backdated charge is not an observation.
@@ -1584,9 +1591,14 @@ def uprate_council_tax(
                 ratios *= previous_basis[2][rows]
             if frozen:
                 suspended.loc[rows] = False
+            # A limit lowers the later bills of a home that stays. Another
+            # council's charge, or one that a reform names, is due in full.
+            anew = (from_named | to_named)[rows] & local[rows]
+            ratios = ratios * held[rows].where(anew, 1)
+            held[rows] = held[rows].mask(anew, 1)
             limited = _limited_scottish_factor(ratios, limit)
-            # A freeze or cap can keep the bill off a charge that a reform names.
-            off_charge.loc[rows] |= named[rows] & (ratios != limited) & ~suspended[rows]
+            known = local[rows] & ~suspended[rows]
+            held[rows] *= (ratios / limited).where(known, 1)
             factors[rows] = ratios.where(suspended[rows], limited)
 
     if off_charge.any() and "council_tax_band" in current_year.household:
@@ -1607,11 +1619,16 @@ def uprate_council_tax(
             pd.Series(np.asarray(reduced))[rows].fillna(False).astype(bool),
             pd.Series(np.asarray(observed) * factors)[rows],
             year,
+            0.15 if limit.in_effect else 0.01,
         )
     if off_charge.any():
         current_year._council_tax_off_charge = off_charge.to_numpy()
     elif hasattr(current_year, "_council_tax_off_charge"):
         del current_year._council_tax_off_charge
+    if (held != 1).any():
+        current_year._council_tax_held = held.to_numpy()
+    elif hasattr(current_year, "_council_tax_held"):
+        del current_year._council_tax_held
 
     # Projection state only. Replaying from the observed tables reconstructs
     # it, and a zero observation never acquires a positive bill.
