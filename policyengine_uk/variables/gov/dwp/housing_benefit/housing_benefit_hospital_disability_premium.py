@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
+    hb_claimant_limited_capability,
+)
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
     _working_age_hospital_scope,
 )
@@ -78,9 +81,7 @@ class housing_benefit_hospital_disability_premium(Variable):
             & _working_age_hospital_scope(benunit, period, parameters)
             & ~(benunit("disability_premium", period) > 0)
             # Para. 13(9).
-            & ~benunit(
-                "housing_benefit_claimant_has_limited_capability_for_work", period
-            )
+            & ~hb_claimant_limited_capability(benunit, period)
         )
         p = parameters(period).gov.dwp.disability_premia
         weekly_amount = (

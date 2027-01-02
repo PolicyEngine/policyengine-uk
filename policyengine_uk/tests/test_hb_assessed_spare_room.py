@@ -130,12 +130,11 @@ def test_partner_without_assessed_weeks():
         for partner, reverse in product([True, False], [False, True])
     ]
     # Income is £4,706 + £4,160, and the plain allowance £142.25 x 52 = £7,397.
-    # With the decision the law adds at least £29.75 a week, which covers the
-    # income, and gives £6,880. The model leaves that premium out and keeps the
-    # whole rent: £8,000 - 65% x £1,469. Without the decision the room counts:
+    # With the partner's decision, Sch 3 paras 21 and 24 add £47.70 x 52.
+    # £9,877.40 covers income, so B13 gives £8,000 x 86%. Without the decision:
     # £6,880 - 65% x £1,469. With a report of £4,706 that may be
     # protected the rent stays whole too: £8,000 - 65% x (£9,932 - £7,397).
-    expected = [7045.1500] * 4 + [5925.1500] * 4 + [6352.2500] * 4
+    expected = [6880.0000] * 4 + [5925.1500] * 4 + [6352.2500] * 4
     assert awards(2024, homes) == pytest.approx(expected, abs=0.001)
 
 
