@@ -168,6 +168,36 @@ def test_continuing_work_group(year):
     assert result == pytest.approx(7779.9900, abs=0.001)
 
 
+@pytest.mark.parametrize(
+    "year, facts, expected",
+    [
+        # Sch 3 paras 1A(a) and 21(2). 7800 - .65 x (9620 - 52 x weekly), with
+        # 73.10 + 36.20 + 15.75, 90.50 + 47.70 + 20.85 and 73.10 + 29.05.
+        (2015, {}, 5773.6900),
+        (2024, {}, 6922.8900),
+        (2024, dict(region="SCOTLAND"), 6922.8900),
+        (2015, dict(uc_limited_capability_for_WRA=False), 4999.6700),
+        (2024, dict(age=25), 6922.8900),
+        # No earlier claim: 71.70 + 20.85.
+        (2024, dict(continuing=False), 4675.1900),
+    ],
+)
+def test_full_allowance_under_25_with_a_component(year, facts, expected):
+    result = benefit(
+        year=year,
+        rent=10400,
+        rooms=3,
+        **{
+            "age": 24,
+            "pip_m": 0,
+            "is_blind": True,
+            "private_pension_income": 9620,
+            **facts,
+        },
+    )
+    assert result == pytest.approx(expected, abs=0.001)
+
+
 def test_work_group_with_disability_indicator():
     # Para 13(9) still excludes the ordinary premium. As above,
     # 10000 - .65 x (9767.20 - 52 x (73.10 + 29.05 + 20)).
