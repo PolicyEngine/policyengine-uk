@@ -321,17 +321,22 @@ of 0, a weekly add-on of 50 and type BASIC. Without the split the model
 treats the £50 as a partial basic pension and raises it with the basic rate.
 The share times that year's legislated weekly rate plus the weekly add-on
 must match the weekly report less any age addition, allowing for rounding.
-The person must have reached State Pension age in that year and have the
-fitted BASIC or NEW type both then and in the simulated year. In a household,
+The person must have reached State Pension age by the end of that year (5
+April) and have the fitted BASIC or NEW type both then and in the simulated
+year. In a household,
 whole ages alone can leave the scheme uncertain for men born around 6 April
 1951 and women born around 6 April 1953. A complete split that matches the
-report resolves that uncertainty. An exact birth date takes precedence,
-whichever year it is entered for.
+report resolves that uncertainty. A birth date, a fractional age or the months
+since the last birthday, entered for the simulated year or the report year,
+takes precedence. A birth date from 6 April on, entered for any year, rules a
+BASIC split out.
 If the checks fail, the model uses the default split for that person.
 It warns about mismatched
 types and amounts on positive reports. Use NOT_SUPPLIED with two zeros for
 someone without a split. Invalid amounts raise an error. In a household
-entered by hand, half a split from an earlier year is ignored with a warning.
+entered by hand, the report and the type settle the other half of a split
+from an earlier year. Without a matching type, half a split is ignored with a
+warning.
 Entering only one of the two amounts stops the calculation in the report
 year itself and in a dataset. A stored, redefined or abolished component
 takes precedence and disables the split for that period, so half a split
