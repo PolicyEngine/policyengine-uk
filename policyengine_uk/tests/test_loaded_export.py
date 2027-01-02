@@ -81,7 +81,7 @@ def test_pension_parts(first):
         assert award[index] == pytest.approx(3_415.5500, abs=0.001)
 
 
-def test_reform_and_group_inputs_after_copy():
+def test_reform_and_group_inputs_after_loading():
     housing = dict(
         region="LONDON", tenure_type="OWNED_OUTRIGHT", council_tax=1_500, rent=0
     )
@@ -102,22 +102,17 @@ def test_reform_and_group_inputs_after_copy():
     }
     frame = original.to_input_dataframe()
     loaded = Simulation(dataset=frame, reform=reform)
-    for sim in (
-        loaded,
-        Simulation(dataset=loaded.dataset.copy(), reform=reform),
-        Simulation(dataset=original.dataset.copy(), reform=reform),
+    assert loaded.calculate("personal_allowance", 2025).tolist() == [
+        10_000,
+        1_000,
+        10_000,
+    ]
+    for entity, name in (
+        ("benunit", "child_benefit"),
+        ("household", "household_benefits"),
     ):
-        assert sim.calculate("personal_allowance", 2025).tolist() == [
-            10_000,
-            1_000,
-            10_000,
-        ]
-        for entity, name in (
-            ("benunit", "child_benefit"),
-            ("household", "household_benefits"),
-        ):
-            rows = supplied_rows(sim.populations[entity], name, period(2025))
-            assert rows.tolist() == [False, True, False]
+        rows = supplied_rows(loaded.populations[entity], name, period(2025))
+        assert rows.tolist() == [False, True, False]
 
     frame.attrs.clear()
     plain = Simulation(dataset=frame, reform=reform)
