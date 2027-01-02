@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.single_precision import exact_amount
 from policyengine_uk.utils.uc_income_tax import add_uc_earnings, uc_payroll_report
 
 
@@ -57,7 +58,17 @@ class uc_individual_earned_income_before_mif(Variable):
         ),
     ]
 
-    def formula(person, period, parameters):
+    def formula(person, period, parameters, *, pennies=False):
+        def amount(name):
+            value = person(name, period)
+            return exact_amount(value) if pennies else value
+
+        def payroll(name):
+            # Tax and NI paid are cash amounts. Estimates can contain
+            # fractions of a penny even before storage in the annual cache.
+            value = amount(name)
+            return np.floor(value * 100 + 0.5) / 100 if pennies else value
+
         # The deductions are the person's own and come off only their own
         # earnings, so one partner's tax, NI or pension contributions never
         # reduce the other partner's earned income.
@@ -97,33 +108,42 @@ class uc_individual_earned_income_before_mif(Variable):
         # (step 3) before a nil or negative result
         # becomes nil. So a trading loss, or tax on a trade a company loss
         # has cancelled, is never set against employed earnings.
-        trade_income_tax = person("uc_income_tax_on_trade", period)
+        trade_income_tax = payroll("uc_income_tax_on_trade")
         trade = (
-            person("self_employment_income", period)
-            + person("uc_company_self_employed_earnings", period)
-            - person("uc_trading_losses_set_against_profits", period)
+            amount("self_employment_income")
+            + amount("uc_company_self_employed_earnings")
+            - amount("uc_trading_losses_set_against_profits")
             - trade_income_tax
-            - person("uc_national_insurance_on_trade", period)
+            - payroll("uc_national_insurance_on_trade")
         )
         self_employed = max_(0, trade)
         # Employed earnings less the income tax and primary Class 1
         # contributions paid in respect of the employment (reg. 55(5)(b)).
-        employment_tax = person("uc_income_tax_on_earnings", period) - trade_income_tax
+        employment_tax = payroll("uc_income_tax_on_earnings") - trade_income_tax
         reported_tax, use_report = uc_payroll_report(person, period, parameters)
+        if pennies:
+            reported_tax = exact_amount(reported_tax)
         employment_tax = where(use_report, reported_tax, employment_tax)
         employment_tax_and_national_insurance = (
             employment_tax
-            + person("uc_national_insurance_on_earnings", period)
-            - person("uc_national_insurance_on_trade", period)
+            + payroll("uc_national_insurance_on_earnings")
+            - payroll("uc_national_insurance_on_trade")
         )
         # Reg. 55(3)(a) disregards expenses allowed under Chapter 2 of
         # Part 5 ITEPA. This input is the already-allowable amount, after
         # relevant-employment limits, not a claim for arbitrary raw costs.
         # Reg. 55(5)(c) also deducts qualifying Payroll Giving donations.
+        if pennies:
+            gross = sum(
+                exact_amount(add_uc_earnings(person, period, [name]))
+                for name in earnings_components
+            )
+        else:
+            gross = add_uc_earnings(person, period, earnings_components)
         employed = (
-            add_uc_earnings(person, period, earnings_components)
-            - person("employment_expenses", period)
-            - person("payroll_giving", period)
+            gross
+            - amount("employment_expenses")
+            - amount("payroll_giving")
             - employment_tax_and_national_insurance
         )
         # Contributions paid after the person reaches 75 are not relievable
@@ -133,7 +153,7 @@ class uc_individual_earned_income_before_mif(Variable):
         age_limit = parameters(
             period
         ).gov.hmrc.pensions.pension_contributions_relief_age_limit
-        relievable_pension_contributions = person("pension_contributions", period) * (
+        relievable_pension_contributions = amount("pension_contributions") * (
             person("age", period) < age_limit
         )
         return max_(0, employed + self_employed - relievable_pension_contributions)

@@ -33,6 +33,9 @@ from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_in
 from policyengine_uk.variables.gov.dwp.universal_credit.childcare_element.uc_childcare_element import (
     childcare_adjustment,
 )
+from policyengine_uk.variables.gov.dwp.universal_credit.income.uc_individual_earned_income_before_mif import (
+    uc_individual_earned_income_before_mif,
+)
 
 STUDENT_INCOME = "uc_student_income"
 
@@ -165,14 +168,70 @@ def element_adjustment(benunit, period, parameters):
     return disability if childcare is None else disability + childcare
 
 
+def assessment_earnings(benunit, period, parameters):
+    """Rebuild the claimants' earnings before subtracting the allowance."""
+    person = benunit.members
+    variables = benunit.simulation.tax_benefit_system.variables
+
+    def fixed(group, name):
+        return variables[name].baseline_variable is not None or supplied(
+            group, period, [name]
+        )
+
+    if fixed(benunit, "uc_earned_income"):
+        return exact_amount(benunit("uc_earned_income", period))
+    before = "uc_earned_income_before_work_allowance"
+    individual = "uc_individual_earned_income"
+    actual = "uc_individual_earned_income_before_mif"
+    if fixed(benunit, before):
+        gross = exact_amount(benunit(before, period))
+    else:
+        earnings = exact_amount(person(individual, period))
+        if not fixed(person, individual):
+            net = exact_amount(person(actual, period))
+            if not fixed(person, actual):
+                net = uc_individual_earned_income_before_mif.formula(
+                    person, period, parameters, pennies=True
+                )
+            # Keep a binding minimum income floor outside the suspension.
+            suspended = suspended_months(parameters, period)
+            floor = person(individual, period) > person(actual, period)
+            if suspended and floor.any():
+                floor = floor & (np.arange(MONTHS_IN_YEAR)[:, None] >= suspended)
+            earnings = where(floor, earnings, net)
+        claimant = person("is_uc_assessed_claimant", period)
+        if earnings.ndim == 1:
+            gross = benunit.sum(earnings * claimant)
+        else:
+            gross = np.stack([benunit.sum(row * claimant) for row in earnings])
+    return max_(0, gross - exact_amount(benunit("uc_work_allowance", period)))
+
+
+def rounded_taper(earnings, rate):
+    """Reg 6. Keep annual pennies through the taper and division by twelve."""
+    pence = np.round(earnings * 100 * rate / MONTHS_IN_YEAR, 9)
+    return np.floor(pence + 0.5) / 100
+
+
 def monthly_award_before_student_income(benunit, period, parameters):
     """Round each reg. 22 deduction separately under regs. 6 and 73."""
     p = parameters(period).gov.dwp.universal_credit.means_test
     maximum = benunit("uc_maximum_amount", period).astype(np.float64)
     maximum = maximum + allowance_adjustment_by_period(benunit, period, parameters)
-    adjustment = element_adjustment(benunit, period, parameters)
-    if adjustment is not None:
-        maximum = maximum + adjustment
+    disability = disabled_child_adjustment(benunit, period, parameters)
+    childcare = childcare_adjustment(benunit, period, parameters, disability)
+    if childcare is not None:
+        maximum = maximum + childcare
+    if disability is not None:
+        varies = (np.abs(disability) > HALF_PENNY).any(axis=0)
+        maximum = maximum + disability
+        # Reg 34. Round the covered charge before adding it to the other
+        # elements, which can themselves have fractional projected rates.
+        costs = benunit("uc_childcare_element", period).astype(float)
+        if childcare is not None:
+            costs = costs + childcare
+        rounded = nearest_penny(costs / MONTHS_IN_YEAR) * MONTHS_IN_YEAR
+        maximum = maximum + where(varies, rounded - costs, 0)
     earnings = benunit("uc_earned_income", period).astype(np.float64)
     # A total that a caller supplies stands, and holds no student income.
     counted = benunit.sum(counted_student_income(benunit, period, parameters))
@@ -198,10 +257,14 @@ def monthly_award_before_student_income(benunit, period, parameters):
                 max_(0, split - benunit("uc_work_allowance", period)),
                 earnings,
             )
+    taper = nearest_penny(p.reduction_rate * earnings / MONTHS_IN_YEAR)
+    if disability is not None:
+        exact = assessment_earnings(benunit, period, parameters)
+        taper = where(varies, rounded_taper(exact, p.reduction_rate), taper)
     return max_(
         0,
         nearest_penny(maximum / MONTHS_IN_YEAR)
-        - nearest_penny(p.reduction_rate * earnings / MONTHS_IN_YEAR)
+        - taper
         - nearest_penny(other / MONTHS_IN_YEAR),
     )
 
