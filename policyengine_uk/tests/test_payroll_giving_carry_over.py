@@ -83,6 +83,46 @@ def test_each_donor_has_their_own_pay_limit(reverse):
     assert dict(zip(people, amounts)) == {"first": 600, "second": 700, "other": 800}
 
 
+@pytest.mark.parametrize("gift", [0, 250])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_another_households_gift_leaves_the_limit(gift, reverse):
+    people = {
+        "first": donor(
+            0,
+            payroll_giving={2024: 10_000},
+            benefits_in_kind={2025: 5_000},
+            private_pension_income={2025: 108_000},
+        ),
+        "other": donor(30_000, payroll_giving={2025: gift}),
+    }
+    if reverse:
+        people = dict(reversed(people.items()))
+    groups = {f"home_{name}": {"members": [name]} for name in people}
+    sim = Simulation(
+        situation={"people": people, "benunits": groups, "households": groups}
+    )
+    deductions = dict(zip(people, sim.calculate("employment_deductions", 2025)))
+    assert deductions == {"first": 0, "other": gift}
+    # No pay, so no gift. Income is £113,000 and the allowance £12,570 - £6,500:
+    # £37,700 at 20% and £69,230 at 40%.
+    tax = dict(zip(people, sim.calculate("income_tax", 2025)))
+    assert tax["first"] == pytest.approx(35_232.0000, abs=0.001)
+
+
+def test_net_earnings_entered_with_their_gift():
+    person = {
+        "age": {2024: 35},
+        "taxable_employment_income": {2024: 300_000, 2025: 300_000},
+        "payroll_giving": {2024: 35_000, 2025: 35_000},
+        "trading_loss": {2025: 100_000},
+    }
+    # ITA 2007 s.24A: 25% of £335,000 is £83,750. Income of £216,250 pays
+    # £7,540 + 40% of £87,440 + 45% of £91,110.
+    assert simulate(person=person).calculate("income_tax", 2025)[0] == pytest.approx(
+        83_515.5000, abs=0.001
+    )
+
+
 def test_pay_limit_does_not_reduce_later_gifts():
     sim = simulate(
         person=donor(0, employment_income={2024: 60_000, 2025: 0, 2026: 60_000})
