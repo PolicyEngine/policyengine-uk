@@ -325,6 +325,69 @@ def test_direct_charge_beside_an_earlier_dated_reform(reverse):
         assert old.household.council_tax.tolist() == pytest.approx(expected, abs=0.001)
 
 
+@pytest.mark.parametrize("dated", [False, True])
+@pytest.mark.parametrize("charge", [0.01, 1200, 4819.32])
+def test_named_charge_that_the_bill_never_followed(dated, charge):
+    """No charge is known for 2020, so the bill keeps national growth in 2021."""
+    if dated:
+        p = named_charges({"EAST_AYRSHIRE": {"2021": charge}})
+    else:
+        p = parameters.clone()
+        p.gov.local_authorities.council_tax.band_d.amounts.EAST_AYRSHIRE.update(
+            start=instant("2021-01-01"), stop=instant("2021-12-31"), value=charge
+        )
+    old = homes(2020, "EAST_AYRSHIRE", "D", [1606.44])
+    for bill in (1702.80, 1792.62, 1882.25, 1882.25, 2032.83, 2173.09):
+        old = step(old, p)
+        assert old.household.council_tax.iloc[0] == pytest.approx(bill, abs=0.005)
+
+
+def test_named_charges_from_the_first_year():
+    p = named_charges({"EAST_AYRSHIRE": {"2020": 1606.44, "2021": 0.01}})
+    old = homes(2020, "EAST_AYRSHIRE", "D", [1606.44])
+    for bill in (0.01, 1416.61, 1487.44, 1487.44, 1606.44, 1717.28):
+        old = step(old, p)
+        assert old.household.council_tax.iloc[0] == pytest.approx(bill, abs=0.001)
+
+
+def growth_changed_in_a_built_tree(year):
+    p = parameters.clone()
+    growth = p.gov.economic_assumptions.yoy_growth.obr.council_tax.scotland
+    growth.update(
+        start=instant(f"{year}-01-01"), stop=instant(f"{year}-12-31"), value=0.12
+    )
+    return p
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "year, bill, expected",
+    [
+        # Dundee's 1729.69 x 1.12 / 1.0013. Moray's own 1731.14 stays there.
+        (2027, 1731.14, [1934.7400, 1936.3602]),
+        # 1729.69 x 1.0386 / 1.0013 x 1.12 / 1.0017.
+        (2028, 1795.63, [2006.0100, 2007.6925]),
+    ],
+)
+def test_move_after_growth_changed_in_a_built_tree(year, bill, expected, reverse):
+    p = growth_changed_in_a_built_tree(year)
+    old = homes(year - 1, "MORAY", "D", [bill, bill], reverse)
+    new = step(old, p, local_authority=["DUNDEE_CITY", "MORAY"])
+    assert new.household.council_tax.tolist() == pytest.approx(expected, abs=0.001)
+
+
+def test_return_to_the_forecast_after_growth_changed_in_a_built_tree():
+    p = growth_changed_in_a_built_tree(2028)
+    p.gov.local_authorities.council_tax.band_d.amounts.GLASGOW_CITY.update(
+        start=instant("2027-01-01"), stop=instant("2027-12-31"), value=1000
+    )
+    old = homes(2026, "GLASGOW_CITY", "D", [1706.00])
+    # 1706 x 1.0386 / 1.0013 x 1.12 / 1.0017, to the penny.
+    for bill in (1000.0000, 1978.5300):
+        old = step(old, p)
+        assert old.household.council_tax.iloc[0] == pytest.approx(bill, abs=0.001)
+
+
 @pytest.mark.parametrize(
     "council, charges, years",
     [
