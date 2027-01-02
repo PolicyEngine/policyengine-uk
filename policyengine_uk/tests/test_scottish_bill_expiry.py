@@ -376,6 +376,79 @@ def test_move_after_growth_changed_in_a_built_tree(year, bill, expected, reverse
     assert new.household.council_tax.tolist() == pytest.approx(expected, abs=0.001)
 
 
+@pytest.mark.parametrize("charge", [0, 0.01, 1000, 5118])
+def test_move_to_an_expired_charge_after_growth_changed(charge):
+    p = growth_changed_in_a_built_tree(2027)
+    p.gov.local_authorities.council_tax.band_d.amounts.GLASGOW_CITY.update(
+        start=instant("2026-01-01"), stop=instant("2026-12-31"), value=charge
+    )
+    old = homes(2026, "MORAY", "D", [1731.14])
+    new = step(old, p, local_authority="GLASGOW_CITY")
+    # 1706 x 1.12 / 1.0013, to the penny.
+    assert new.household.council_tax.iloc[0] == pytest.approx(1908.2400, abs=0.001)
+
+
+def test_move_after_receipts_fall_to_nil():
+    p = parameters.clone()
+    p.gov.economic_assumptions.yoy_growth.obr.council_tax.scotland.update(
+        start=instant("2027-01-01"), stop=instant("2027-12-31"), value=-1
+    )
+    old = homes(2026, "MORAY", "D", [1731.14, 1731.14])
+    old = step(old, p, local_authority=["GLASGOW_CITY", "MORAY"])
+    assert old.household.council_tax.tolist() == [0, 0]
+    assert step(old, p).household.council_tax.tolist() == [0, 0]
+
+
+CAP_PATH = "gov.contrib.scotland.council_tax_growth_limit"
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("dated", [False, True])
+def test_move_under_a_cap(dated, reverse):
+    """The cap limits the home's own bill, not also the charge it moves to."""
+    if dated:
+        p = Simulation(
+            reform={
+                CAP_PATH + ".in_effect": {"2027": True},
+                CAP_PATH + ".maximum_bill_growth": {"2027": 0.02},
+            },
+            situation={"people": {"p": {"age": {2026: 35}}}},
+        ).tax_benefit_system.parameters
+    else:
+        p = parameters.clone()
+        for name, value in (("in_effect", True), ("maximum_bill_growth", 0.02)):
+            p.get_child(CAP_PATH + "." + name).update(
+                start=instant("2027-01-01"), stop=instant("2027-12-31"), value=value
+            )
+    old = homes(2026, "MORAY", "D", [1731.14] * 3, reverse)
+    new = step(old, p, local_authority=["GLASGOW_CITY", "FIFE", "MORAY"])
+    # 1731.14 x 1.02, Fife's own forecast, and 1731.14 x 1.02.
+    assert new.household.council_tax.tolist() == pytest.approx(
+        [1765.7628, 1632.3200, 1765.7628], abs=0.001
+    )
+
+
+@pytest.mark.parametrize(
+    "share, band, part", [(1, "D", 1), (1, "D", 0.75), (2.45, "H", 1)]
+)
+def test_frozen_bill_that_came_to_the_named_charge(share, band, part):
+    """The earlier council is missing, but the bill is a share of the charge."""
+    p = parameters.clone()
+    p.gov.local_authorities.council_tax.band_d.amounts.FALKIRK.update(
+        start=instant("2025-01-01"), stop=instant("2025-12-31"), value=1363.82
+    )
+    for name, value in (("in_effect", True), ("maximum_bill_growth", 0)):
+        p.get_child(CAP_PATH + "." + name).update(
+            start=instant("2025-01-01"), stop=instant("2025-12-31"), value=value
+        )
+    old = homes(2024, [None], band, [1363.82 * share * part])
+    for charge in (1363.82, 1715.09):
+        old = step(old, p, local_authority="FALKIRK")
+        assert old.household.council_tax.iloc[0] == pytest.approx(
+            charge * share * part, abs=0.001
+        )
+
+
 def test_return_to_the_forecast_after_growth_changed_in_a_built_tree():
     p = growth_changed_in_a_built_tree(2028)
     p.gov.local_authorities.council_tax.band_d.amounts.GLASGOW_CITY.update(
