@@ -412,10 +412,11 @@ def test_every_exception_is_a_variable():
 
 
 def test_equal_spouses_pay_the_same_tax_together_in_either_order():
-    """Without their pay each spouse has a pension of £12,000 and dividends of
-    £5,000, so one of them elects to give up £1,260 of the £12,570 allowance.
-    The pension above the £11,310 left bears £690 at 20%, £138. Which of two
-    equals elects is a tie, and the couple's £138 must not depend on it."""
+    """Each spouse has £70,000 of pay, a £12,000 pension and £5,000 of dividends.
+    Both pay tax at the higher rate, so neither can take a transferred allowance
+    (ITA 2007 s 55B) and both keep £12,570. It covers the pension, so no tax
+    falls on it. Without the pay one of them could elect, and the sum for the
+    pension must not assume that, whichever spouse is listed first."""
     spouse = {
         "age": 73,
         "is_claimant_or_partner": True,
@@ -440,4 +441,4 @@ def test_equal_spouses_pay_the_same_tax_together_in_either_order():
         tax = sim.calculate(
             "council_tax_reduction_income_tax_on_other_counted_income", 2026
         )
-        assert float(tax.sum()) == pytest.approx(138, abs=0.01)
+        assert float(tax.sum()) == pytest.approx(0, abs=0.01)

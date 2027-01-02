@@ -231,9 +231,10 @@ def test_pensioner_deduction_ignores_uncounted_income_without_earnings(
 ):
     """Invariant 2. With unchanged income-tested relief facts, uncounted
     receipts do not change the tax on counted income in any pensioner scheme.
-    Compare each family's natural no-earnings baseline on both sides: actual
-    uncounted receipts can withdraw Personal or Marriage Allowance entitlement,
-    and that can legitimately change the deduction. These 2026 households have
+    Compare each family's reliefs on both sides, as it is and without its
+    trade: uncounted receipts can withdraw Personal or Marriage Allowance
+    entitlement, alone or together with the profit, and that can legitimately
+    change the deduction. These 2026 households have
     no Pension Tax Allowance, so its remaining-tax cap is inactive here.
     No relief inputs are held or overridden. Keep the generated countries,
     couples and income sources, comparing only families whose baseline reliefs
@@ -268,25 +269,26 @@ def test_pensioner_deduction_ignores_uncounted_income_without_earnings(
     baseline_before = no_earnings_baseline(households)
     baseline_after = no_earnings_baseline(changed)
     unchanged = np.ones(len(households), dtype=bool)
-    for variable in (
-        "personal_allowance",
-        "marriage_allowance",
-        "pension_tax_allowance",
-    ):
-        different = ~np.isclose(
-            baseline_before.calculate(variable, YEAR),
-            baseline_after.calculate(variable, YEAR),
-            atol=0.001,
-            rtol=0,
-        )
-        unchanged &= (
-            np.asarray(
-                baseline_before.map_result(
-                    different.astype(float), "person", "benunit", how="sum"
-                )
+    for old, new in ((before, after), (baseline_before, baseline_after)):
+        for variable in (
+            "personal_allowance",
+            "marriage_allowance",
+            "pension_tax_allowance",
+        ):
+            different = ~np.isclose(
+                old.calculate(variable, YEAR),
+                new.calculate(variable, YEAR),
+                atol=0.001,
+                rtol=0,
             )
-            == 0
-        )
+            unchanged &= (
+                np.asarray(
+                    old.map_result(
+                        different.astype(float), "person", "benunit", how="sum"
+                    )
+                )
+                == 0
+            )
     for same_facts in unchanged:
         event(
             "income-tested relief facts unchanged"
@@ -352,6 +354,28 @@ def test_real_pa_withdrawal_can_increase_tax_on_counted_income():
     assert np.isclose(after_tax, 11_432.40, atol=0.01, rtol=0)
     assert np.isclose(after_tax - before_tax, 0.40, atol=0.01, rtol=0)
     assert before.branches == after.branches == {}
+
+
+def test_profit_counts_towards_the_personal_allowance_withdrawal():
+    """ITA 2007 s 35: the £100,000 test takes the profit in.
+
+    With a £20,000 pension and £80,000 of profit, £0 of interest leaves the
+    £12,570 allowance and £2 withdraws £1 of it. The tax on the pension is
+    £7,430 (or £7,431) x 20%: £1,486 becomes £1,486.20."""
+
+    def household_with(interest):
+        person = {
+            "age": 70,
+            "private_pension_income": 20_000,
+            "self_employment_income": 80_000,
+            "savings_interest_income": interest,
+        }
+        return {"country": "ENGLAND", "pensioner": True, "benunits": [[person]]}
+
+    both = simulate([household_with(0), household_with(2)])
+    variable = "council_tax_reduction_income_tax_on_other_counted_income"
+    assert both.calculate("personal_allowance", YEAR).tolist() == [12_570, 12_569]
+    assert np.allclose(both.calculate(variable, YEAR), [1_486, 1_486.20], atol=0.01)
 
 
 @st.composite
