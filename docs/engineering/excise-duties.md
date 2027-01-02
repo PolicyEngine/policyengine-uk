@@ -248,7 +248,9 @@ before the year of the charge. The car can then get full duty although the
 person still has standard mobility. Answer `YES` or `NO` for every car to avoid
 both cases. If an award has ended, answer `NO`. A driver's own Scottish
 category is different: `NONE` entered for them ends the effect of their points
-for the same or an earlier year.
+for the same or an earlier year. Points for a later year than their own Scottish
+`ENHANCED` category can lower the award to the standard rate or end it. The car
+then gets full duty.
 
 A person with [mobility activity descriptors or activity points](../book/programs/gov/dwp/pip-points-plan.md)
 is judged on their own latest entry, of whatever kind. An earlier `STANDARD`

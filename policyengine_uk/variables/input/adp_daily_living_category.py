@@ -7,7 +7,9 @@ class adp_daily_living_category(Variable):
     documentation = (
         "When supplied, this award category takes precedence over the legacy "
         "disability benefit inputs for this component, including a category of None. "
-        "The exception is a person with PIP daily living descriptors or activity "
+        "Total points (`pip_dl_points`) for a later year replace it. From age 65 or "
+        "State Pension age, whichever is later, such points don't replace None. "
+        "The other exception is a person with PIP daily living descriptors or activity "
         "points for this or an earlier year, which Adult Disability Payment also "
         "uses. For that person None counts as not given and their latest "
         "evidence decides. Someone else's category never overrides the "
