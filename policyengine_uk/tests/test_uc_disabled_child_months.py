@@ -46,7 +46,7 @@ def test_two_higher_months():
 @pytest.mark.parametrize(
     "pension, amount, rate, expected",
     [
-        # SI 2013/380 Sch 6 paras 3(1)(a) and 4. 15% of 424.90 is 63.74 a month.
+        # SI 2013/380 Sch 6 paras 1(2), 3(1)(a) and 4. 15% of 424.90 is 63.74.
         # Two months with an award: 2 * (419.91 - 63.74).
         (9883.68, 993.20, 0.15, 712.3400),
         # One month with an award of 10.00, and 5% is 21.25. A penny stays.
