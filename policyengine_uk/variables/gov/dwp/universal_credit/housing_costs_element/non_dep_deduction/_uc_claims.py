@@ -2,6 +2,7 @@
 sums over the people each claim counts."""
 
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.tenure import owes_site_payment
 from policyengine_uk.variables.household.income._householder_rent import (
     uc_disallowed_householder_rent,
 )
@@ -75,7 +76,10 @@ def housing_claims(benunit, period):
         in_claim_home(benunit, "is_renting", period),
         benunit("benunit_is_renting", period),
     )
-    # Para 1(1)-(2). An owner is no renter, so cannot count a non-dependant.
+    # A payment for a site or mooring is a rent payment (Sch 1 para 2(c)-(d)).
+    renting = renting | owes_site_payment(benunit, period)
+    # Para 1(1)-(2). Any other owner is no renter, so cannot count a
+    # non-dependant.
     direct = liable & claims & renting
     # Sch 2 para 5. A barred payment creates no lodging liability under
     # Sch 4 para 9(2)(e). The external tenancy still counts. The household

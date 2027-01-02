@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.tenure import owes_site_payment
 from policyengine_uk.variables.household.income._householder_rent import (
     claim_share_of_direct_rent,
     householder_housing_claim_allowed,
@@ -156,7 +157,7 @@ class housing_benefit_eligible(Variable):
         )
         return (
             (pension_age | continuing_award | accommodation)
-            & (social | renting)
+            & (social | renting | owes_site_payment(benunit, period))
             & liable
             & (capital <= limit)
             & householder_housing_claim_allowed(

@@ -1,4 +1,5 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.utils.tenure import owes_site_payment
 
 
 class is_liable_for_household_rent(Variable):
@@ -19,4 +20,9 @@ class is_liable_for_household_rent(Variable):
     def formula(person, period, parameters):
         head_family = person.benunit("benunit_contains_household_head", period)
         sharer = person.benunit("liable_for_share_of_household_rent", period)
+        benunit = person.simulation.populations["benunit"]
+        owes = benunit.project(owes_site_payment(benunit, period))
+        # Nobody rents an owned home. Where a family owes its site or mooring
+        # payment, the head's family is liable only if it owes it too.
+        head_family = where(person.household.any(owes), owes, head_family)
         return person("is_claimant_or_partner", period) & (head_family | sharer)
