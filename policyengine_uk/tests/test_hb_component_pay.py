@@ -166,3 +166,30 @@ def test_continuing_work_group(year):
         weekly_hours=15,
     )
     assert result == pytest.approx(7779.9900, abs=0.001)
+
+
+def test_work_group_with_disability_indicator():
+    # Para 13(9) still excludes the ordinary premium. As above,
+    # 10000 - .65 x (9767.20 - 52 x (73.10 + 29.05 + 20)).
+    result = benefit(
+        year=2016,
+        rent=10000,
+        pip_m=1133.60,
+        is_disabled_for_benefits=True,
+        uc_limited_capability_for_WRA=False,
+        employment_income=10000,
+        weekly_hours=15,
+    )
+    assert result == pytest.approx(7779.9900, abs=0.001)
+
+
+def test_continuing_claimant_has_priority():
+    # Para 22(2). 7000 - .65 x (9500 - 52 x (114.85 + 29.05)).
+    result = benefit(
+        year=2016,
+        pip_m=0,
+        private_pension_income=9500,
+        uc_limited_capability_for_WRA=False,
+        partner=dict(uc_limited_capability_for_WRA=True),
+    )
+    assert result == pytest.approx(5688.8200, abs=0.001)
