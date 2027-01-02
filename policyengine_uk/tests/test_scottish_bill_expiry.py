@@ -308,6 +308,62 @@ def test_charge_and_proportion_changed_in_a_built_tree(stop, reverse):
         )
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_direct_charge_beside_an_earlier_dated_reform(reverse):
+    p = named_charges({"ABERDEEN_CITY": {"2024": 1200}, "ANGUS": {"2024": 1200}})
+    tax = p.gov.local_authorities.council_tax
+    dates = {"start": instant("2027-01-01"), "stop": instant("2027-12-31")}
+    tax.band_d.amounts.ABERDEEN_CITY.update(**dates, value=0.01)
+    tax.band_d.amounts.ANGUS.update(**dates, value=829.10)
+    tax.band_ratios.scotland.D.update(**dates, value=3)
+    councils = ["ABERDEEN_CITY", "ANGUS"]
+    old = homes(2026, councils, "D", [1747.54, 1598.65], reverse)
+    # 0.01 * 3 and 829.10 * 3, then the forecast charges: 1747.54 and
+    # 1598.65 times 1.0386 / 1.0013 and 1.0386 / 1.0017, to the penny.
+    for expected in ([0.0300, 2487.3000], [1879.4100, 1719.2900]):
+        old = step(old, p)
+        assert old.household.council_tax.tolist() == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "council, charges, years",
+    [
+        ("ABERDEEN_CITY", {"2024": 1200}, [2024]),
+        ("GLASGOW_CITY", {"2026": 1000}, [2026]),
+        ("FIFE", {"2029": 1000}, [2029]),
+        ("CITY_OF_EDINBURGH", {"2021": 1650}, [2021]),
+        ("MORAY", {"2019": 1200, "2025": 0}, [2019]),
+        ("ANGUS", {"2024-01-01.2027-12-31": 1200}, [2024, 2025, 2026, 2027]),
+    ],
+)
+def test_dated_charge_is_named_in_its_own_years(council, charges, years):
+    p = named_charges({council: charges})
+    named = [y for y in range(2015, 2032) if _reform_names_charge(p, council, y)]
+    assert named == years
+
+
+@pytest.mark.parametrize("missing", [None, float("nan")])
+def test_freeze_and_zero_charge_with_the_earlier_council_missing(missing):
+    p = parameters.clone()
+    p.gov.local_authorities.council_tax.band_d.amounts.MORAY.update(
+        start=instant("2025-01-01"), stop=instant("2025-12-31"), value=0
+    )
+    limit = p.gov.contrib.scotland.council_tax_growth_limit
+    limit.in_effect.update(start=instant("2025-04-01"), value=True)
+    limit.maximum_bill_growth.update(start=instant("2025-04-01"), value=0)
+    old = homes(2024, missing, "D", [1430.69, 715.345])
+    # A freeze holds the bill of the year before.
+    for _ in range(2):
+        old = step(old, p, local_authority="MORAY")
+        assert old.household.council_tax.tolist() == [1430.6900, 715.3450]
+        assert old.person.council_tax_benefit_reported.tolist() == [
+            715.3450,
+            357.6725,
+            0.0000,
+            0.0000,
+        ]
+
+
 @pytest.mark.parametrize(
     "charges, expected",
     [
