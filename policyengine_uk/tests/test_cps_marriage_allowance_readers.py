@@ -522,7 +522,8 @@ REVIEWED_READERS = {
         # Held at the person's own amount while the tax on receipts that Housing
         # Benefit doesn't count is worked out. The CPS transfer is calculated
         # again from the reduced income and added to the allowances separately.
-        "part_2_tax.py": 2,
+        # The third reads the own amount once more with the pay left out.
+        "part_2_tax.py": 3,
         # Whether a State Pension needed a tax return in 2015-16: the pensioner's
         # own allowance, after any Marriage Allowance they give up. The CPS
         # transfer doesn't change it.

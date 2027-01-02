@@ -1057,6 +1057,13 @@ reason = "It sets the amount in that branch only. It works out the family's Pens
 until = "Core has a public call that works out a variable again with another input changed"
 
 [[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/variables/gov/dwp/housing_benefit/applicable_income/_net_earnings.py"
+function = "assessment_units"
+finding = "person.simulation.tracer"
+reason = "The basic income and payroll assessments continue a benefit formula on a tax branch. Simulation.calculate needs the calling stack to keep residence and country enums encoded for that formula."
+
+[[include.exception]]
 rule = "core.formulas.stored-values"
 path = "policyengine_uk/utils/statutory_parental_pay.py"
 function = "retain_leave_inputs"

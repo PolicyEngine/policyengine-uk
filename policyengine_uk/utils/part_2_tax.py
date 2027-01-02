@@ -7,6 +7,7 @@ from policyengine_uk.utils.household_subset import household_subset
 from policyengine_uk.utils.income_tax import (
     CPS_RESTORED_STATUTORY_DEBIT,
     cps_debit_for_comparison,
+    supplied_tax_input,
 )
 from policyengine_uk.utils.legacy_means_test_tax import (
     TAXED_BUT_NOT_COUNTED_BENEFITS,
@@ -14,8 +15,10 @@ from policyengine_uk.utils.legacy_means_test_tax import (
 )
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
 from policyengine_uk.variables.gov.dwp.pension_credit.pension_credit_earnings_income_tax import (
+    NO_EARNINGS,
     PRE_CHARGE_TAX,
     adjusted_assessment,
+    earnings_sources,
     person_variable_with_inputs,
 )
 
@@ -81,8 +84,51 @@ def retained_receipts(person, period, counted):
     }
 
 
+def _payroll_assessments(person, period, parameters, fixed):
+    """Price both without-earnings amounts before fixing the outer allowances."""
+    zero = np.zeros(person.count)
+    without = dict.fromkeys(earnings_sources(parameters, period, NO_EARNINGS), zero)
+    election = "makes_marriage_allowance_election"
+    varying = (
+        "personal_allowance",
+        "savings_allowance",
+        "pension_contributions_relief",
+    )
+
+    def allowances(people, year):
+        return {name: people(name, year) for name in varying}
+
+    # Start from the actual receipts, including the car, pension share and
+    # supplement. Genuine inputs survive. Only earnings and profit go away.
+    recovered = _assess_tax(
+        person, period, {**without, election: fixed[election]}, allowances
+    )
+    excluded = "legacy_means_test_uncounted_income_tax_without_earnings"
+
+    def assessments(people, year):
+        return {
+            NO_EARNINGS: people(PRE_CHARGE_TAX, year),
+            excluded: people(excluded, year),
+        }
+
+    # Apply those allowances to the same counted receipts as the outer tax.
+    amounts = _assess_tax(
+        person, period, {**fixed, **without, **recovered}, assessments
+    )
+    supplied = supplied_tax_input(person, NO_EARNINGS, period)
+    if supplied is not None:
+        amounts[NO_EARNINGS] = supplied
+    return amounts
+
+
 def calculated_tax(
-    person, period, inputs, output=PRE_CHARGE_TAX, *, keep_reliefs=False
+    person,
+    period,
+    inputs,
+    output=PRE_CHARGE_TAX,
+    *,
+    keep_reliefs=False,
+    payroll_parameters=None,
 ):
     """Calculate tax for a hypothetical set of receipts without changing the parent."""
     if np.any(keep_reliefs):
@@ -102,6 +148,22 @@ def calculated_tax(
         debit = cps_debit_for_comparison(person, period)
         if debit is not None:
             fixed[CPS_RESTORED_STATUTORY_DEBIT] = debit
+        if payroll_parameters is not None:
+            # HB payroll only. Keep the actual donor charge and MCA recipient
+            # even if the counted pension alone would change either of them.
+            for name in (
+                "gift_aid_charge",
+                "married_couples_allowance_from_claim",
+                "savings_allowance",
+                "pension_contributions_relief",
+            ):
+                fixed[name] = person(name, period)
+            fixed.update(
+                dict.fromkeys(TAXED_BUT_NOT_COUNTED_BENEFITS, np.zeros(person.count))
+            )
+            fixed.update(
+                _payroll_assessments(person, period, payroll_parameters, fixed)
+            )
         tax = _assess_tax(person, period, fixed, output)
         if np.all(keep_reliefs):
             return tax
