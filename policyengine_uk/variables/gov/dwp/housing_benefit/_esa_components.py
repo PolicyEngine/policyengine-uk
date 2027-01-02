@@ -213,5 +213,10 @@ def earnings_component_weeks(benunit, period, parameters, personal=False):
     _, included = support_group_adjustment(benunit, period, parameters, support, work)
     # A couple's worker needs their own decision for paragraph 17(2)(b)(v).
     # For paragraph 3 the caller takes the maximum over both partners.
+    if personal and period.start.year >= 2017:
+        # Only the decision on work-related activity meets paragraph 24, and
+        # only an ESA award puts somebody in the work-related activity group.
+        activity = supplied_input(person, "uc_limited_capability_for_WRA", period)
+        decision = np.zeros_like(decision) if activity is None else activity
     member = person("is_claimant_or_partner", period)
     return max_(weeks, member * decision * benunit.project(included))

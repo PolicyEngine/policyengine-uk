@@ -7,6 +7,7 @@ from policyengine_uk.utils.single_precision import (
     exact_weekly_pence,
 )
 from policyengine_uk.utils.social_rent import rent_after_size_criteria
+from policyengine_uk.utils.state_pension import explicitly_false_rows
 from policyengine_uk.utils.supplied_inputs import stored_as_input, supplied_rows
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
     component_weeks,
@@ -30,6 +31,7 @@ from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing
     hb_uses_annual_override,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
+    claimant_assessed,
     entered_uc_decision,
     hb_claimant_limited_capability,
 )
@@ -202,6 +204,7 @@ def _applicable_amount_too_low(benunit, period, parameters, decision, esa, past_
         "incapacity_benefit",
     ]
     qualifies = (add(person, period, awards) > 0) | person("is_blind", period)
+    credited_rows = credits
     # Credits may conceal a past claim unless that person ruled one out.
     if (benunit.any(credits & ~past) & decision).any():
         credits = credits & ~(
@@ -213,9 +216,22 @@ def _applicable_amount_too_low(benunit, period, parameters, decision, esa, past_
     component_possible = (benunit.any(credits) | past_claim) & (
         ~counted | lower_allowance
     )
-    ruled_out = limited_capability | (
-        hb_claimant_limited_capability(benunit, period) & ~component_possible
-    )
+    assessed = hb_claimant_limited_capability(benunit, period)
+    if decision.any():
+        # A partner's credits for limited capability for work rule the premium
+        # out too, as in the disability premium itself. Credits for incapacity,
+        # beside Incapacity Benefit or Severe Disablement Allowance, don't.
+        name = "housing_benefit_claimant_has_limited_capability_for_work"
+        incapacity = add(person, period, ["incapacity_benefit", "sda_pre_overlap"]) > 0
+        known = (
+            award | entered_uc_decision(person, period) | (credited_rows & ~incapacity)
+        )
+        assessed |= (
+            decision
+            & claimant_assessed(benunit, period, known)
+            & ~explicitly_false_rows(benunit, name, period)
+        )
+    ruled_out = limited_capability | (assessed & ~component_possible)
     # Para 22(1) precludes an ordinary premium beside the component, even
     # where the other partner has credits but no decision. Keep the existing
     # checks for a lower personal allowance rather than presuming it is missing.
