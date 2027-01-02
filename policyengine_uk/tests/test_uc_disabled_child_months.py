@@ -328,6 +328,53 @@ def test_sibling_who_leaves_school(
     )
 
 
+RELEVANT = "council_tax_reduction_relevant_universal_credit_payments"
+
+
+@pytest.mark.parametrize(
+    "pay,pension,amount,expected",
+    [
+        # SSI 2021/249 reg 57(2)(d)(i): the lower of the month's child element,
+        # 303.94 or 818.65 with the addition, and its award.
+        (19200, 0, 2979.60, 6735.5400),  # 6 * 818.65 + 6 * 303.94
+        (19200, 0, 993.20, 4676.7000),  # 2 * 818.65 + 10 * 303.94
+        (0, 5400, 2979.60, 6434.3400),  # 424.90 - 450 = -25.10 each month
+        (19200, 0, 5959.20, 9823.8000),  # 12 * 818.65
+        (19200, 0, 0, 3647.2800),  # 12 * 303.94
+    ],
+)
+def test_scottish_council_tax_reduction(pay, pension, amount, expected):
+    facts = family(
+        pension, "HIGHER" if amount else "NONE", amount, age=8, scotland=True
+    )
+    facts["people"]["parent"].update(age={2026: 40}, employment_income={2026: pay})
+    sim = Simulation(situation=facts)
+    assert sim.calculate(RELEVANT, 2026)[0] == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "pension,expected",
+    [
+        # The elements are 1170.53 for two months, 655.82 for three and 303.94
+        # from September. The award is 24.90 more or 25.10 less.
+        (4800, 6436.1000),
+        (5400, 6134.9000),
+    ],
+)
+def test_scottish_council_tax_reduction_after_school(pension, expected):
+    facts = family(pension, "HIGHER", 993.20, age=8, scotland=True)
+    facts["people"]["leaver"] = {
+        "age": {2026: 16},
+        "months_since_last_birthday": {2026: 7},
+        "current_education": {2026: "NOT_IN_EDUCATION"},
+    }
+    members = list(facts["people"])
+    facts["benunits"]["family"]["members"] = members
+    facts["households"]["home"]["members"] = members
+    sim = Simulation(situation=facts)
+    assert sim.calculate(RELEVANT, 2026)[0] == pytest.approx(expected, abs=0.001)
+
+
 def test_student_income_in_higher_months():
     facts = family(9883.68, "HIGHER", 993.20, scotland=True)
     facts["people"]["parent"]["student_loan_counted_for_benefits"] = {2026: 3000}
