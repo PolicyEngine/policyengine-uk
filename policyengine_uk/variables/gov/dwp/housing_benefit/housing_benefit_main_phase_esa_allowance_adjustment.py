@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
-    main_phase_weeks,
+    component_weeks,
+    support_component_weeks,
 )
 
 
@@ -31,8 +32,14 @@ class housing_benefit_main_phase_esa_allowance_adjustment(Variable):
         # couple could be the partner's, so retain the claimant input there.
         weeks = benunit("housing_benefit_has_main_phase_esa", period) * WEEKS_IN_YEAR
         if period.start.year >= 2015:
-            support, work = main_phase_weeks(benunit, period)
-            weeks = max_(weeks, ~couple * benunit.max(support + work))
+            # Para 1A(a) asks for the conditions of para 21, as the components
+            # do. An entered decision beside an earlier claim can meet them.
+            support, work = component_weeks(benunit, period)
+            main_phase = max_(
+                benunit.max(support + work),
+                support_component_weeks(benunit, period, support, work),
+            )
+            weeks = max_(weeks, ~couple * main_phase)
         weekly_adjustment = (
             single * (age < p.age_threshold.older) * (p.single.older - p.single.younger)
             + lone_parent
