@@ -126,7 +126,7 @@ first_stage:
 ordinary:
   description: Final-year maximum on the ordinary schedule.
   living_with_parents:
-    description: Student Finance England pays this maximum to eligible care leavers living with parents in the final year on the ordinary schedule.
+    description: Student Finance England lends at most this amount to students living with parents in the final year on the ordinary schedule.
     metadata:
       unit: currency-GBP
       period: year
@@ -147,7 +147,7 @@ ordinary:
       2025-01-01: 8353
       2026-01-01: 8579
   away_in_london:
-    description: Student Finance England pays this maximum to eligible care leavers away in london in the final year on the ordinary schedule.
+    description: Student Finance England lends at most this amount to students away in London in the final year on the ordinary schedule.
     metadata:
       unit: currency-GBP
       period: year
@@ -168,7 +168,7 @@ ordinary:
       2025-01-01: 12750
       2026-01-01: 13096
   away_outside_london:
-    description: Student Finance England pays this maximum to eligible care leavers away outside london in the final year on the ordinary schedule.
+    description: Student Finance England lends at most this amount to students away outside London in the final year on the ordinary schedule.
     metadata:
       unit: currency-GBP
       period: year
@@ -191,7 +191,7 @@ ordinary:
 special_support:
   description: Final-year maximum on the special support schedule.
   living_with_parents:
-    description: Student Finance England pays this maximum to eligible care leavers living with parents in the final year on the special support schedule.
+    description: Student Finance England lends at most this amount to students living with parents in the final year on the special support schedule.
     metadata:
       unit: currency-GBP
       period: year
@@ -212,7 +212,7 @@ special_support:
       2025-01-01: 9984
       2026-01-01: 10255
   away_in_london:
-    description: Student Finance England pays this maximum to eligible care leavers away in london in the final year on the special support schedule.
+    description: Student Finance England lends at most this amount to students away in London in the final year on the special support schedule.
     metadata:
       unit: currency-GBP
       period: year
@@ -233,7 +233,7 @@ special_support:
       2025-01-01: 14066
       2026-01-01: 14447
   away_outside_london:
-    description: Student Finance England pays this maximum to eligible care leavers away outside london in the final year on the special support schedule.
+    description: Student Finance England lends at most this amount to students away outside London in the final year on the special support schedule.
     metadata:
       unit: currency-GBP
       period: year

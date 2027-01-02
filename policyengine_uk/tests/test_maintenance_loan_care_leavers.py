@@ -292,6 +292,31 @@ def test_final_year_before_exemption():
     assert calculate("maintenance_loan", 2025, homes)[1] == 12_750
 
 
+@pytest.mark.parametrize(
+    "year, early, maximum, smallest",
+    [
+        (2016, False, 9_914, 4_855),
+        (2019, False, 10_813, 5_295),
+        (2026, False, 13_096, 6_413),
+        # A start from January to July 2026 has the rates of 2025/26.
+        (2026, True, 12_750, 6_244),
+    ],
+)
+def test_final_year_of_other_students(year, early, maximum, smallest):
+    """Regs 80A(3) and 105(6B), ordinary schedule, away in London."""
+    students = [
+        student(
+            income,
+            False,
+            "AWAY_IN_LONDON",
+            maintenance_loan_final_year=True,
+            maintenance_loan_academic_year_before_august=early,
+        )
+        for income in (0, 25_000, 100_000)
+    ]
+    assert loans(year, students) == [maximum, maximum, smallest]
+
+
 def test_final_special_support_steps():
     # Reg 80B(4), ten complete London steps of £4.295 at £25,042.95.
     students = [
