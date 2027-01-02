@@ -91,3 +91,34 @@ def test_single_pay(year, pay, hours, rooms, rent, extra, expected):
         **extra,
     )
     assert result == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "year,rent,pension,extra,expected",
+    [
+        # Reg B13 and Sch 3 para 22. 75% rent - .65 x (pensions - 11424.40).
+        (2024, 10000, 7000, {}, 5825.8600),
+        (2024, 10000, 7000, dict(region="SCOTLAND"), 5825.8600),
+        (2024, 7000, 7000, {}, 3575.8600),
+        (2024, 8000, 6500, dict(pip_m=0, is_blind=True), 4975.8600),
+        # 7500 - .65 x (14000 - 12058.80).
+        (2026, 10000, 7000, {}, 6238.2200),
+        # Second claimant gets no enhanced premium. 7500 - .65 x (14000 - 9877.40).
+        (2024, 10000, 7000, dict(second=True), 4820.3100),
+    ],
+)
+def test_credited_partner(year, rent, pension, extra, expected):
+    result = benefit(
+        year=year,
+        rent=rent,
+        rooms=3,
+        private_pension_income=pension,
+        is_housing_benefit_claimant=False,
+        partner=dict(
+            private_pension_income=pension,
+            receives_limited_capability_for_work_credits=True,
+            is_housing_benefit_claimant=extra.get("second", False),
+        ),
+        **{key: value for key, value in extra.items() if key != "second"},
+    )
+    assert result == pytest.approx(expected, abs=0.001)

@@ -11,6 +11,7 @@ from policyengine_uk.utils.supplied_inputs import stored_as_input, supplied_rows
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
     main_phase_weeks,
     support_component_weeks,
+    support_group_adjustment,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit.applicable_income.housing_benefit_applicable_income import (
     hb_income_before_deductions,
@@ -130,6 +131,7 @@ def _applicable_amount_too_low(benunit, period, parameters, decision):
     # the component, but smaller than the component and the full allowance.
     has_premium = benunit("disability_premium", period) > 0
     counted = np.zeros(benunit.count, dtype=bool)
+    component_in_amount = np.zeros(benunit.count, dtype=bool)
     supported = claimant & person("esa_includes_support_component", period)
     if period.start.year >= 2015:
         # The applicable amount includes the components still payable and
@@ -153,6 +155,15 @@ def _applicable_amount_too_low(benunit, period, parameters, decision):
             )
         counted = benunit.any(support > 0) | (benunit.any(work > 0) & complete)
         counted |= support_component_weeks(benunit, period, support, work) > 0
+        if decision.any():
+            _, included = support_group_adjustment(
+                benunit, period, parameters, support, work
+            )
+            component_in_amount = (
+                decision
+                & (included > 0)
+                & ~benunit("housing_benefit_pension_age_regulations_apply", period)
+            )
         supported = supported & (support == 0)
     too_low = esa & ~counted & (~has_premium | lower_allowance)
     # The support component (para 24) brings the enhanced disability premium
@@ -182,7 +193,14 @@ def _applicable_amount_too_low(benunit, period, parameters, decision):
     ruled_out = limited_capability | (
         hb_claimant_limited_capability(benunit, period) & ~component_possible
     )
-    return too_low | (benunit.any(claimant & qualifies) & ~has_premium & ~ruled_out)
+    # Para 22(1) precludes an ordinary premium beside the component, even
+    # where the other partner has credits but no decision.
+    return where(
+        component_in_amount,
+        lower_allowance
+        | benunit.any(person("is_child_or_young_person_for_housing_benefit", period)),
+        too_low | (benunit.any(claimant & qualifies) & ~has_premium & ~ruled_out),
+    )
 
 
 def _permitted_work_was_calculated(benunit, period):
