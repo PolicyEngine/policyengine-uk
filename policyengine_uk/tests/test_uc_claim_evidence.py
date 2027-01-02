@@ -182,6 +182,154 @@ def test_students_claim_before_2022_left_the_award(year, amount, region):
     )
 
 
+STUDIES = {"current_education": "TERTIARY", "is_in_full_time_education": True}
+NO_COURSE = {
+    "current_education": "NOT_IN_EDUCATION",
+    "is_in_full_time_education": False,
+}
+GB, NI = "NORTH_EAST", "NORTHERN_IRELAND"
+# SI 2002/2005 Sch 2, each part a day rounded up: the basic and 30-hour
+# elements, and the one for a couple or lone parent.
+ALONE = 3456.5500  # (6.68 + 2.79) x 365
+FAMILY = 5956.8000  # (6.68 + 2.79 + 6.85) x 365
+
+
+def awards(cases, together=False):
+    """Each case: the people, the claims, and the region."""
+    people, units, homes = {}, {}, {}
+    for i, (adults, claims, region) in enumerate(cases):
+        names = [f"p{i}_{j}" for j in range(len(adults))]
+        for name, facts in zip(names, adults):
+            people[name] = {
+                key: value if isinstance(value, dict) else {2018: value}
+                for key, value in facts.items()
+            }
+        people[names[0]] |= {
+            "weekly_hours": {2024: 31},
+            "self_employment_income": {2024: 4_800},
+            "working_tax_credit_reported": {2018: 1_800},
+        }
+        units[f"b{i}"] = {"members": names, **claims}
+        home = homes.setdefault("h" if together else f"h{i}", {"members": []})
+        home["members"] += names
+        home |= {"region": {2024: region}, "tenure_type": {2024: "OWNED_OUTRIGHT"}}
+    sim = Simulation(
+        situation={"people": people, "benunits": units, "households": homes}
+    )
+    # An award that goes on leaves no Universal Credit beside it.
+    award = sim.calculate("working_tax_credit", 2024)
+    assert not sim.calculate("universal_credit", 2024)[award > 0].any()
+    return award
+
+
+@pytest.mark.parametrize("region", [GB, NI])
+@pytest.mark.parametrize(
+    "claim, child, award",
+    [
+        (2021, {"age": {2024: 1}}, FAMILY),
+        (2018, {"age": {2024: 1}}, FAMILY),
+        (2021, {"age": {2024: 2}}, FAMILY),
+        # A newborn in the claim year.
+        (2021, {"age": {2024: 3}}, 0.0000),
+        (2021, {"age": {2024: 2}, "date_of_birth": {2024: 20220406}}, FAMILY),
+        (2021, {"age": {2024: 2}, "date_of_birth": {2024: 20220405}}, 0.0000),
+    ],
+)
+@pytest.mark.parametrize("answer", [{}, {2024: False}])
+def test_student_without_a_child_at_the_claim(claim, child, award, region, answer):
+    # SI 2013/376 reg 14(1)(c) excepts who "is responsible for a child".
+    student = {"age": {2024: 30}, **STUDIES}
+    claims = {"would_claim_uc": {claim: True, **answer}}
+    other = ({"age": {2024: 30}}, {"age": {2024: 10}})
+    cases = [((student, child), claims, region), (other, claims, region)]
+    for together in (False, True):
+        assert awards(cases, together) == pytest.approx([award, 0.0000], abs=0.001)
+
+
+@pytest.mark.parametrize("region", [GB, NI])
+@pytest.mark.parametrize(
+    "younger, older, award",
+    [
+        # One partner has to meet both conditions: under 66 and no course.
+        ({"age": {2021: 57}, **STUDIES}, {"age": {2021: 74}, **NO_COURSE}, FAMILY),
+        ({"age": {2021: 57}, **STUDIES}, {"age": {2021: 74}}, FAMILY),
+        ({"age": {2021: 57}, **STUDIES}, {"age": {2021: 66}}, FAMILY),
+        ({"age": {2021: 57}, **STUDIES}, {"age": {2021: 65}}, 0.0000),
+        ({"age": {2021: 57}, **NO_COURSE}, {"age": {2021: 74}, **STUDIES}, 0.0000),
+        ({"age": {2021: 57}}, {"age": {2021: 74}}, 0.0000),
+    ],
+)
+def test_one_partner_meets_both_conditions(younger, older, award, region):
+    # WRA 2012 s 4(1)(b) and (d), SI 2013/376 reg 3(2), DWP's ADM E2016.
+    claims = {"would_claim_uc": {2021: True, 2024: False}, "is_married": {2018: True}}
+    people = [(younger, older), (older, younger)]
+    cases = [(pair, claims, region) for pair in people]
+    assert awards(cases) == pytest.approx([award, award], abs=0.001)
+
+
+@pytest.mark.parametrize("answer", [{}, {2024: False}])
+def test_age_entered_only_before_the_claim(answer):
+    claims = {"would_claim_uc": {2022: True, **answer}}
+    people = [
+        {"age": {2020: 65}},
+        {"age": {2020: 64}},
+        {"age": {2020: 63}},
+        # Birth dates entered beside the age: 67 and 65 in 2022.
+        {"age": {2020: 65}, "date_of_birth": {2020: 19550301}},
+        {"age": {2020: 65}, "date_of_birth": {2020: 19570301}},
+        {"age": {2024: 30}},
+    ]
+    cases = [((person,), claims, GB) for person in people]
+    kept = [ALONE, ALONE, 0.0000, ALONE, 0.0000, 0.0000]
+    for together in (False, True):
+        assert awards(cases, together) == pytest.approx(kept, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "region, when, award",
+    [
+        (GB, "2022-06", ALONE),
+        # 25 July 2022, and the day of the claim isn't known.
+        (GB, "2022-07", 0.0000),
+        (NI, "2022-07", ALONE),
+        (NI, "2022-08", 0.0000),
+        (GB, "2021-06", ALONE),
+        (GB, 2022, 0.0000),
+        (NI, 2022, 0.0000),
+    ],
+)
+@pytest.mark.parametrize(
+    "name, value",
+    [
+        ("would_claim_uc", True),
+        ("claims_universal_credit", True),
+        ("uc_migration_claim", "QUALIFYING"),
+        ("uc_migration_from_tax_credits", True),
+    ],
+)
+def test_students_claim_entered_for_a_month(region, when, award, name, value):
+    # SI 2022/752 regs 1(1) and 5(3)(b), SR 2022/194 regs 1(1) and 5(3)(b).
+    claims = {name: {when: value}, "would_claim_uc": {2024: False}}
+    if name == "would_claim_uc":
+        claims[name] |= {when: value}
+    late = {name: {2022: value}}
+    student = {"age": {2024: 30}, **STUDIES}
+    cases = [
+        ((student,), claims, region),
+        ((student, {"age": {2024: 10}}), claims, region),
+        (({"age": {2024: 30}, **NO_COURSE},), claims, region),
+        (({"age": {2024: 72}},), claims, region),
+        ((student,), late, region),
+    ]
+    expected = [award, 0.0000, 0.0000, ALONE, 0.0000]
+    # The last family has the entry for 2022 itself.
+    families = 4 if name == "claims_universal_credit" else 5
+    for together in (False, True):
+        known = pytest.approx(expected[:families], abs=0.001)
+        assert awards(cases[:families], together) == known
+        families = 4
+
+
 def test_students_claim_from_2022_ends_the_award():
     sim = household([35])
     sim.set_input("would_claim_uc", 2021, [False])
