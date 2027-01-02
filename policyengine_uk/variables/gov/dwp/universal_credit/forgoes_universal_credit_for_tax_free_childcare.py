@@ -5,6 +5,7 @@ from policyengine_uk.utils.scottish_child_payment import (
     uc_weeks,
 )
 from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    award_if_claimed,
     periods_with_an_award,
 )
 from policyengine_uk.variables.gov.hmrc.tax_free_childcare._top_up import (
@@ -60,9 +61,7 @@ class forgoes_universal_credit_for_tax_free_childcare(Variable):
         ):
             # Universal Credit no longer ends Tax-Free Childcare.
             return np.zeros(benunit.count, dtype=bool)
-        award = benunit("uc_maximum_amount", period) - benunit(
-            "uc_income_reduction", period
-        )
+        award = award_if_claimed(benunit, period, parameters)
         # Any award qualifies the family for Scottish Child Payment
         # (is_scp_eligible). A family that could forgo has no other
         # qualifying benefit: the rest are legacy awards, which keep the

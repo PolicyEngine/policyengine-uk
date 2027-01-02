@@ -21,8 +21,8 @@ class uc_deductions(Variable):
         "per-household amounts are upper bounds. For a family with student "
         "income, or a disabled child's addition for a part of the year, "
         "deductions come out of the award in the assessment periods that have "
-        "one. An entered annual award or income reduction keeps the yearly "
-        "calculation."
+        "one. An entered award before the cap or income reduction keeps the "
+        "yearly calculation."
     )
     entity = BenUnit
     definition_period = YEAR
