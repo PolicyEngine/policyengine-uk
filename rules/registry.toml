@@ -1344,6 +1344,48 @@ finding = "is_before_first_september_following_16th_birthday.formula(person, per
 reason = "Shared helper. An entry for that variable can cover only some children, and then the others need the answer that the formula works out from their ages."
 
 [[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_earnings_income_tax.py"
+function = "person_variable_with_inputs"
+finding = "existing.branch_name"
+reason = "The saved assessment can be reused only if its name is still free. Otherwise shared_calculation would price everyone again."
+
+[[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_earnings_income_tax.py"
+function = "person_variable_with_inputs"
+finding = "simulation.branches"
+reason = "If another branch now has the saved assessment's name, leave it alone and price only the selected households."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/dwp/pension_credit/pension_credit_earnings_income_tax.py"
+function = "person_variable_with_inputs"
+finding = "existing.get_array(PRE_CHARGE_TAX, period)"
+reason = "The comparison may read an existing tax assessment for everyone. Asking for a missing assessment would calculate it for everyone."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/local_authorities/council_tax_reduction/council_tax_reduction_income_tax_on_other_counted_income.py"
+function = "other_income_taxes"
+finding = "simulation.get_array(HELD, period)"
+reason = "The limit beside pay respects an entered uncapped price. Calling its formula to look for one would start the same comparison again."
+
+[[include.exception]]
+rule = "core.formulas.stored-values"
+path = "policyengine_uk/variables/gov/local_authorities/council_tax_reduction/council_tax_reduction_income_tax_on_other_counted_income.py"
+function = "other_income_taxes"
+finding = "simulation.get_array(companion, period)"
+reason = "Only store the other output if the simulation holds no value for it yet."
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/variables/gov/local_authorities/council_tax_reduction/council_tax_reduction_income_tax_on_other_counted_income.py"
+function = "other_income_taxes"
+finding = "simulation.get_holder(companion).put_in_cache(result if requested == HELD else held, period, simulation.branch_name, derived=True)"
+reason = "The two tax outputs share one assessment. Mark the second as derived so that Core drops both together and carries neither into a later year."
+
+[[include.exception]]
 rule = "core.formulas.parameters-argument"
 path = "policyengine_uk/utils/uc_childcare_charges.py"
 function = "possible_partner"

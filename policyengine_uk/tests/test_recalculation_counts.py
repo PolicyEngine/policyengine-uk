@@ -54,7 +54,14 @@ RECALCULATION_LIMITS = {
     "property_allowance_used": 3,
     "property_allowance_not_used": 3,
     # Tax with other inputs, such as everyone's earnings set to nil.
-    "means_test_adjusted_inputs": 11,
+    "means_test_adjusted_inputs": 13,
+    # The tax on the income that Council Tax Reduction counts beside pay: the
+    # pensioners' households, with the reliefs they really get, then the other
+    # households.
+    "council_tax_reduction_other_tax": 2,
+    "council_tax_reduction_ordinary_tax": 2,
+    # Its limit where a pensioner has pay beside income left out: their homes.
+    "council_tax_reduction_pay": 2,
     # The tax that a Scottish carer's supplement adds: the carers' households.
     "supplement_tax": 8,
     # Whether pension contributions saved a low earner less tax than relief at
