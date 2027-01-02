@@ -461,6 +461,10 @@ def _report(person, period, type_year=None, *, applies=None, data_year=None) -> 
     if type_year is not None and type_year < FIRST_TIMETABLE_YEAR:
         pension_type = person("state_pension_type", period).copy()
         pension_type[:] = pension_type.possible_values.BASIC.index
+    elif type_year is not None and state_pension_data_year(person) is None:
+        pension_type, _ = _split_cohort(
+            person, period, period_(type_year), person("state_pension_type", period)
+        )
     else:
         pension_type = person(
             "state_pension_type", period if type_year is None else type_year
@@ -651,6 +655,23 @@ def data_year_cap_split(person, period, year=None) -> Tuple[np.ndarray, np.ndarr
     """
     if year is None:
         year = state_pension_data_year(person) or period.start.year
+    if state_pension_data_year(person) is None:
+        # A direct read in the report year can have a date but no age.
+        # Supply its October age only to the split calculation, leaving
+        # entitlement and the caller's inputs untouched.
+        dated = _birth_date_given(person, period)
+        if dated.any():
+            missing = dated & ~_report_age_given(person, period, period)
+            if missing.any():
+                birth = person("date_of_birth", period)
+                age = period.start.year - birth // 10000 - (birth % 10000 > 1006)
+                dated_sim = person.simulation.clone(clone_tax_benefit_system=False)
+                # Keep nested enum reads inside the calling formula's trace.
+                dated_sim.tracer = person.simulation.tracer
+                dated_sim.set_input(
+                    "age", period, np.where(missing, age, person("age", period))
+                )
+                person = dated_sim.persons
     data_year, _, weekly, pension_type = _report(
         person, period, type_year=year, data_year=year
     )
