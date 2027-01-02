@@ -4,8 +4,9 @@ from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_le
     meets_legacy_disability_premium_condition,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    earnings_component_weeks,
     has_disability_premium,
-    main_phase_weeks,
+    hb_claimant_limited_capability,
 )
 
 
@@ -44,9 +45,7 @@ def disabled_for_work_condition(benunit, period, parameters):
     pension_age = benunit.project(
         benunit("housing_benefit_pension_age_regulations_apply", period)
     )
-    barred = benunit.project(
-        benunit("housing_benefit_claimant_has_limited_capability_for_work", period)
-    )
+    barred = benunit.project(hb_claimant_limited_capability(benunit, period))
     # Sch 4 para 17(2)(b)(v) tests a couple's worker personally.
     # Only a single claimant's premium route depends on para 13(9).
     couple = benunit.project(benunit("is_couple", period))
@@ -74,9 +73,9 @@ def additional_disregard_weeks(benunit, period, parameters):
     if period.start.year < 2015:
         return full_year * WEEKS_IN_YEAR
     p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
-    support, work = main_phase_weeks(benunit, period, personal=True)
+    personal = earnings_component_weeks(benunit, period, parameters, personal=True)
     hours = person("weekly_hours", period)
-    weeks = benunit.max((hours >= p.worker_hours_lower) * (support + work))
+    weeks = benunit.max((hours >= p.worker_hours_lower) * personal)
     working_age = ~benunit("housing_benefit_pension_age_regulations_apply", period)
     if period.start.year >= 2018:
         return where(full_year, WEEKS_IN_YEAR, working_age * weeks)
@@ -105,8 +104,7 @@ def additional_disregard_weeks(benunit, period, parameters):
     other_routes = meets_additional_earnings_disregard_conditions(
         benunit, period, parameters, family, nobody
     )
-    support, work = main_phase_weeks(benunit, period)
-    component = benunit.max(support + work)
+    component = benunit.max(earnings_component_weeks(benunit, period, parameters))
     return where(
         other_routes | (qualifies & ~no_premium),
         WEEKS_IN_YEAR,
@@ -134,7 +132,8 @@ class meets_housing_benefit_additional_earnings_disregard_conditions(Variable):
         "lone parent, with someone working at least 16 hours; or a disabled "
         "claimant or partner working at least 16 hours. A single claimant's "
         "premium is subject to the limited capability exclusion. A couple's "
-        "worker qualifies personally under paragraph 17(2)(b)(v). Until "
+        "worker qualifies personally under paragraph 17(2)(b)(v), from 2017-18 "
+        "with the decision on work-related activity. Until "
         "2017-18 the couple's applicable amount also had to include the "
         "premium or a component, and in Northern Ireland in 2017-18 one "
         "partner could work and the other qualify. Under the pension-age rules the same "

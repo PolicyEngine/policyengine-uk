@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    earnings_component_weeks,
     has_disability_premium,
-    main_phase_weeks,
 )
 
 
@@ -44,8 +44,7 @@ class housing_benefit_special_earnings_disregard(Variable):
         )
         annual = weekly * WEEKS_IN_YEAR
         if period.start.year >= 2015:
-            support, work = main_phase_weeks(benunit, period)
-            weeks = benunit.max(support + work)
+            weeks = benunit.max(earnings_component_weeks(benunit, period, parameters))
             # Before the group decision, keep the ordinary amount unless
             # another route already gives the full year's disregard.
             partial = (
