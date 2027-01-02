@@ -38,7 +38,8 @@ def _check_formula(simulation, period):
         or formula.__code__ != council_tax_benefit.formula.__code__
     ):
         raise ValueError(
-            "CTR source diagnostics require the standard final award formula."
+            "CTR source diagnostics require the standard final award formula; "
+            "wrapped or replaced formulas are not supported."
         )
     holder = simulation.get_holder(_AWARD)
     if holder.get_input_periods(simulation.branch_name):
@@ -76,8 +77,8 @@ def council_tax_benefit_sources(simulation, period):
 
     Sources are SIMULATED, REPORTED or SUPPRESSED, including when the amount
     is zero. Only calendar years and the standard final formula are supported.
-    Any visible final-award input, model-stored override, neutralization or
-    replacement formula raises ValueError. Reported-benefit inputs and
+    Any visible final-award input, model-stored override, neutralization, or
+    wrapped or replaced final formula raises ValueError. Reported-benefit inputs and
     parameter reforms remain supported.
     """
     period = _calendar_year(period)
