@@ -518,7 +518,8 @@ def uprating_input_paths() -> list:
 
     ``apply_single_year_uprating`` and the functions it calls read these, and
     no other parameters: the growth rates in ``uprating_indices.yaml``, the
-    council tax and rent series, published Band D charges, the band proportions,
+    council tax and rent series, published Band D charges, each nation's Band D
+    index, the band proportions,
     the Scottish council tax growth limit, the cumulative residential property and population indices,
     the annual energy price indices, the indices of the input variables that
     file leaves out (after ``LEGACY_PROJECTION_END_YEAR``) and the capital
@@ -531,6 +532,10 @@ def uprating_input_paths() -> list:
     return sorted(
         set(uprating)
         | {f"{COUNCIL_TAX_GROWTH}.{name}" for name in series}
+        | {
+            f"gov.local_authorities.council_tax.band_d.{nation}_index"
+            for nation in ("england", "scotland", "wales")
+        }
         | {f"{WATER_BILLS_GROWTH}.{name}" for name in water_series}
         | {
             SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT,
@@ -554,8 +559,8 @@ def uprating_input_fingerprint(parameters: ParameterNode) -> str:
 
     Two parameter trees with the same fingerprint uprate a dataset
     identically, so an uprated dataset can be shared between them. It covers
-    each read parameter's full timeline, the published Band D years and
-    the capital gains projection's metadata.
+    each read parameter's full timeline, the published Band D years, the
+    periods a reform names and the capital gains projection's metadata.
     """
     from policyengine_core.parameters import Parameter
 
@@ -576,6 +581,7 @@ def uprating_input_fingerprint(parameters: ParameterNode) -> str:
                 (
                     leaf.name,
                     tuple(leaf.metadata.get("published_years", ())),
+                    tuple(leaf.metadata.get("assigned_periods", ())),
                     tuple(
                         (entry.instant_str, repr(entry.value))
                         for entry in leaf.values_list
@@ -1136,7 +1142,10 @@ def household_weight_growth_path(uprating: dict | None = None) -> str:
 
 
 def _national_bill_factors(parameters, date, limit_date, weight_path):
-    """Annual bill growth factors for stored bills and local Band D projections."""
+    """Annual bill growth factors for stored bills and local Band D projections.
+
+    Without a ``limit_date`` no Scottish cap applies.
+    """
     # Each country's series generally measures growth in council tax receipts, the
     # Band D level times the tax base, the number of Band D equivalent
     # dwellings. Household weights grow too, by their own series, so each bill
@@ -1152,6 +1161,8 @@ def _national_bill_factors(parameters, date, limit_date, weight_path):
         nation: (1 + council_tax.get_child(nation)(date)) / (1 + weight_growth)
         for nation in ("england", "scotland", "wales")
     }
+    if limit_date is None:
+        return factors
     limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(limit_date)
     factors["scotland"] = _limited_scottish_factor(factors["scotland"], limit)
     return factors
@@ -1197,10 +1208,32 @@ _WELSH_COUNCILS = frozenset(
 )
 
 
+def _council_nation(name) -> str:
+    if name in _SCOTTISH_COUNCILS:
+        return "scotland"
+    return "wales" if name in _WELSH_COUNCILS else "england"
+
+
 def _last_published_year(charge: Parameter) -> int:
     """The first fiscal year whose 30 April value is the latest published charge."""
     last = charge.values_list[0].instant_str
     return int(last[:4]) + (last[5:] > "04-30")
+
+
+def record_publications(charge: Parameter):
+    """Keep the original observations separate from dated edits and forecasts."""
+    if "published_years" in charge.metadata:
+        return
+    charge.metadata["published_years"] = [
+        int(v.instant_str[:4]) + (v.instant_str[5:] > "04-30")
+        for v in charge.values_list
+        if v.value is not None
+    ]
+    if (
+        charge.name.split(".")[-1] in _SCOTTISH_COUNCILS
+        and charge.values_list[-1].instant_str == "2022-01-01"
+    ):
+        charge.metadata.setdefault("backdated_value", charge("2025"))
 
 
 def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
@@ -1244,21 +1277,8 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
         )
 
     for name, charge in band_d.amounts.children.items():
-        nation = "england"
-        if name in _SCOTTISH_COUNCILS:
-            nation = "scotland"
-            # Keep the existing pre-2022 proxy outside the published history.
-            if charge.values_list[-1].instant_str == "2022-01-01":
-                charge.metadata.setdefault("backdated_value", charge("2025"))
-        elif name in _WELSH_COUNCILS:
-            nation = "wales"
-        # A move into Scotland can also start in England or Wales. Record
-        # observations before backdating and projection fill in other years.
-        charge.metadata["published_years"] = [
-            int(v.instant_str[:4]) + (v.instant_str[5:] > "04-30")
-            for v in charge.values_list
-            if v.value is not None
-        ]
+        record_publications(charge)
+        nation = _council_nation(name)
         # Base mode rounds half pennies up and never compounds rounded bills.
         uprating = {
             "parameter": f"{band_d.name}.{nation}_index",
@@ -1278,13 +1298,117 @@ def add_council_tax_indices(parameters: ParameterNode) -> ParameterNode:
     return parameters
 
 
-def _published_charges(amounts, councils, year):
-    charges = {}
+def _reform_names_charge(parameters, name, year):
+    """Whether a reform sets a positive charge for this year.
+
+    A dated reform records the dates it covers. A charge changed directly in
+    a built tree, as `Scenario.apply` does, leaves no record, also where a
+    dated reform covers another year. It counts where
+    it isn't the original charge, grown by the tree's own council tax index
+    after the last publication and rounded to the penny.
+    """
+    band_d = parameters.gov.local_authorities.council_tax.band_d
+    charge = band_d.amounts.children[name]
+    value = charge(str(year)) or 0
+    if value <= 0:
+        return False
+    day = f"{year}-04-30"
+    periods = charge.metadata.get("assigned_periods", ())
+    if any(start <= day <= stop for start, stop in periods):
+        return True
+    published = charge.metadata.get("published_years", ())
+    baseline = parameters.children.get("baseline")
+    if not published or baseline is None:
+        return False
+    amounts = baseline.gov.local_authorities.council_tax.band_d.amounts
+    last = max(published)
+    expected = amounts.children[name](str(min(year, last))) or 0
+    if year > last:
+        index = band_d.get_child(f"{_council_nation(name)}_index")
+        start = index(str(last))
+        expected = expected * index(str(year)) / start if start else 0
+    return abs(value - expected) > 0.0051
+
+
+def _named_councils(parameters, councils, year):
+    amounts = parameters.gov.local_authorities.council_tax.band_d.amounts
+    return councils.isin(
+        [
+            name
+            for name in councils.unique()
+            if name in amounts.children and _reform_names_charge(parameters, name, year)
+        ]
+    )
+
+
+def _forecast_charge(parameters, charge, last, year, capped):
+    """The council's published charge, grown to a forecast year.
+
+    The tree holds these charges from when it was built. Work one out again
+    where a reform changed the growth rates afterwards, from the published
+    charge, since a reform may have named another for that year alone. A cap
+    limits a home's own bill, so the charge it moves to is taken without one.
+    """
+    name = charge.name.split(".")[-1]
+    nation = _council_nation(name)
+    index = parameters.get_child(
+        f"gov.local_authorities.council_tax.band_d.{nation}_index"
+    )
+    start, stop = index(str(last)), index(str(year))
+    weight_path = household_weight_growth_path()
+    growth = 1.0
+    for step in range(last + 1, year + 1):
+        growth *= _national_bill_factors(
+            parameters, str(step), f"{step}-04-01" if capped else None, weight_path
+        )[nation]
+    if not start or np.isclose(growth, stop / start, rtol=1e-9, atol=0):
+        return charge(str(year))
+    original = parameters.children.get("baseline", parameters)
+    amounts = original.gov.local_authorities.council_tax.band_d.amounts
+    return round(amounts.children[name](str(last)) * growth, 2)
+
+
+def _local_charges(parameters, councils, year, with_forecast, arrived=None):
+    """Each council's charge, where it is published or a reform names it.
+
+    The forecast counts too beside a year whose charge a reform names, since
+    the bill moves to the named charge and back from it, and for a home that
+    moves, since it owes the new council's charge (LGFA 1992 s 78).
+    ``arrived`` marks the homes that moved there this year.
+    """
+    amounts = parameters.gov.local_authorities.council_tax.band_d.amounts
+    known, forecast, uncapped = {}, {}, {}
     for name in councils.unique():
         charge = amounts.children.get(name)
-        if charge is not None and year in charge.metadata.get("published_years", ()):
-            charges[name] = charge(str(year))
-    return councils.map(charges)
+        if charge is None:
+            continue
+        published = charge.metadata.get("published_years", ())
+        if year in published or _reform_names_charge(parameters, name, year):
+            known[name] = charge(str(year))
+        elif published and year > max(published):
+            last = max(published)
+            forecast[name] = _forecast_charge(parameters, charge, last, year, True)
+            if arrived is not None and (arrived & (councils == name)).any():
+                uncapped[name] = _forecast_charge(parameters, charge, last, year, False)
+    charges = councils.map(known).astype(float)
+    grown = councils.map(forecast).astype(float)
+    if uncapped:
+        grown = grown.mask(arrived, councils.map(uncapped).astype(float))
+    return charges.where(charges.notna() | ~with_forecast, grown)
+
+
+def _bill_follows_charge(parameters, councils, bands, reduced, bills, year, slack):
+    """Whether a bill is close to the council's charge for its band, whole or
+    with a discount of a quarter or a half (LGFA 1992 s 79). ``slack`` is the
+    relative distance allowed."""
+    amounts = parameters.gov.local_authorities.council_tax.band_d.amounts
+    charge = councils.map(
+        {name: amounts.children[name](str(year)) for name in councils.unique()}
+    ).astype(float)
+    nation = pd.Series("scotland", index=councils.index)
+    whole = charge * _band_proportions(parameters, nation, bands, reduced, year)
+    shares = bills / whole
+    return sum((shares - part).abs() < part * slack for part in (1, 0.75, 0.5)) > 0
 
 
 def _band_proportions(parameters, nations, bands, reduced, year):
@@ -1326,6 +1450,15 @@ def uprate_council_tax(
     factors = region.map(
         council_tax_bill_factors(parameters, current_year.time_period)
     ).to_numpy(copy=True)
+    suspended = pd.Series(False, index=region.index)
+    previous_basis = getattr(previous_year, "_council_tax_basis", None)
+    previous_off_charge = getattr(previous_year, "_council_tax_off_charge", None)
+    off_charge = pd.Series(False, index=region.index)
+    # What a home would pay without the limits so far, relative to its bill.
+    held = pd.Series(
+        getattr(previous_year, "_council_tax_held", np.ones(len(region))),
+        index=region.index,
+    )
     if "local_authority" in current_year.household:
         # Use the ratio, not the level, to preserve the stored bill's band
         # and discounts. A projected or backdated charge is not an observation.
@@ -1348,14 +1481,46 @@ def uprate_council_tax(
             (earlier == "MAIDSTONE") & ~old_region.isin(_ENGLAND_REGIONS)
         )
         amounts = parameters.gov.local_authorities.council_tax.band_d.amounts
-        before = _published_charges(amounts, earlier[scottish], year - 1)
-        after = _published_charges(amounts, councils[scottish], year)
-        valid = (before > 0) & after.notna()
-        if valid.any():
-            limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(
-                f"{year}-04-01"
+        moved = (earlier != councils)[scottish]
+        from_named = moved | _named_councils(parameters, earlier[scottish], year - 1)
+        to_named = moved | _named_councils(parameters, councils[scottish], year)
+        before = _local_charges(parameters, earlier[scottish], year - 1, to_named)
+        after = _local_charges(parameters, councils[scottish], year, from_named, moved)
+        if previous_off_charge is not None:
+            # The bill never followed this charge, so it can't be a share of it.
+            before = before.mask(previous_off_charge[scottish.to_numpy()])
+        limit = parameters.get_child(SCOTTISH_COUNCIL_TAX_GROWTH_LIMIT)(f"{year}-04-01")
+        frozen = limit.in_effect and limit.maximum_bill_growth == 0
+        # LGFA 1992 ss 74 and 78: a nil charge belongs to its own year.
+        # Grow the last payable bill through that year using the original
+        # charge. Only the amount shown for the year is zero.
+        nil = {
+            name
+            for name in councils[scottish].unique()
+            if name in amounts.children and amounts.children[name](str(year)) == 0
+        }
+        if not frozen:
+            suspended |= scottish & councils.isin(nil)
+        if (before == 0).any() or (after == 0).any():
+            original = parameters.baseline
+            before = before.mask(
+                before == 0,
+                _local_charges(original, earlier[scottish], year - 1, to_named),
             )
-            ratios = after[valid] / before[valid]
+            # A forecast that growth has brought to nil stays nil.
+            after = after.mask(
+                (after == 0) & councils[scottish].isin(nil),
+                _local_charges(original, councils[scottish], year, from_named),
+            )
+        local = (before > 0) & after.notna()
+        # Without the earlier year's charge a bill keeps national growth, also
+        # into a year whose charge a reform names.
+        named = _named_councils(parameters, councils[scottish], year)
+        off_charge.loc[scottish] = named & ~local
+        valid = local | earlier[scottish].isin(amounts.children)
+        if valid.any():
+            rows = valid.index[valid]
+            ratios = (after[valid] / before[valid]).where(local, factors[rows])
             if "council_tax_band" in current_year.household:
                 # Sections 5 and 74 of the 1992 Act set other proportions in
                 # bands E to H, and a move can change the band.
@@ -1379,11 +1544,10 @@ def uprate_council_tax(
                             earlier.isin(_WELSH_COUNCILS),
                         ],
                         ["scotland", "wales"],
-                        "england",
+                        default="england",
                     ),
                     index=band.index,
                 )
-                rows = valid.index[valid]
                 now = _band_proportions(
                     parameters,
                     pd.Series("scotland", index=rows),
@@ -1398,15 +1562,87 @@ def uprate_council_tax(
                     old_reduced[rows].fillna(False).astype(bool),
                     year - 1,
                 )
-                # A proportion of nothing, as a charge of nothing, has no ratio.
+                suspended.loc[rows] |= now.eq(0)
+                # On national growth steps apply the band step for reforms.
+                # Leave current-law bills (including the 2017 change) alone.
+                projected = ~local.loc[rows]
+                if projected.any() or now.eq(0).any() or then.eq(0).any():
+                    base_now = _band_proportions(
+                        parameters.baseline,
+                        pd.Series("scotland", index=rows),
+                        band[rows],
+                        reduced[rows].fillna(False).astype(bool),
+                        year,
+                    )
+                    base_then = _band_proportions(
+                        parameters.baseline,
+                        nation[rows],
+                        old_band[rows],
+                        old_reduced[rows].fillna(False).astype(bool),
+                        year - 1,
+                    )
+                    unchanged = projected & now.eq(base_now) & then.eq(base_then)
+                    now = now.mask(now == 0, base_now).mask(unchanged)
+                    then = then.mask(then == 0, base_then)
                 ratios = ratios * (now / then.where(then > 0)).fillna(1)
-            # A freeze or cap holds the whole bill, also after a move.
-            ratios = _limited_scottish_factor(ratios, limit)
-            factors[valid.index[valid]] = ratios
+            # A freeze holds the bill. A cap limits the increase from the
+            # last payable bill, never the growth of a hypothetical bill.
+            if previous_basis is not None:
+                ratios *= previous_basis[2][rows]
+            if frozen:
+                suspended.loc[rows] = False
+            # A limit lowers the later bills of a home that stays. Another
+            # council's charge, or one that a reform names, is due in full.
+            anew = (from_named | to_named)[rows] & local[rows]
+            ratios = ratios * held[rows].where(anew, 1)
+            held[rows] = held[rows].mask(anew, 1)
+            limited = _limited_scottish_factor(ratios, limit)
+            known = local[rows] & ~suspended[rows]
+            held[rows] *= (ratios / limited).where(known, 1)
+            factors[rows] = ratios.where(suspended[rows], limited)
 
-    current_year.household["council_tax"] = (
-        previous_year.household["council_tax"] * factors
-    )
+    if off_charge.any() and "council_tax_band" in current_year.household:
+        # A bill that came close to the named charge all the same, as in a
+        # freeze, is a share of it.
+        rows = off_charge.index[off_charge & ~suspended]
+        observed = previous_year.household["council_tax"]
+        if previous_basis is not None:
+            observed = previous_basis[0]
+        reduced = current_year.household.get(
+            "has_council_tax_disabled_band_reduction",
+            pd.Series(False, index=current_year.household.index),
+        )
+        off_charge.loc[rows] = ~_bill_follows_charge(
+            parameters,
+            councils[rows],
+            pd.Series(np.asarray(current_year.household["council_tax_band"]))[rows],
+            pd.Series(np.asarray(reduced))[rows].fillna(False).astype(bool),
+            pd.Series(np.asarray(observed) * factors)[rows],
+            year,
+            0.15 if limit.in_effect else 0.01,
+        )
+    if off_charge.any():
+        current_year._council_tax_off_charge = off_charge.to_numpy()
+    elif hasattr(current_year, "_council_tax_off_charge"):
+        del current_year._council_tax_off_charge
+    if (held != 1).any():
+        current_year._council_tax_held = held.to_numpy()
+    elif hasattr(current_year, "_council_tax_held"):
+        del current_year._council_tax_held
+
+    # Projection state only. Replaying from the observed tables reconstructs
+    # it, and a zero observation never acquires a positive bill.
+    bills = previous_year.household["council_tax"]
+    if previous_basis is not None:
+        bills = previous_basis[0]
+    if suspended.any():
+        # Carry the last bill and reports unchanged, accumulating the steps
+        # between their council, band and reduction and the next payable year.
+        deferred = np.where(suspended, factors, 1.0)
+        factors[suspended.to_numpy()] = 1.0
+    bills = bills * factors
+    reports = None
+    current_year.household["council_tax"] = bills
     if (
         "council_tax_benefit_reported" in previous_year.person.columns
         and "council_tax_benefit_reported" in current_year.person.columns
@@ -1419,11 +1655,22 @@ def uprate_council_tax(
             household_factors
         )
         person = current_year.person.copy()
-        person["council_tax_benefit_reported"] = (
-            previous_year.person["council_tax_benefit_reported"].to_numpy()
-            * person_factors.to_numpy()
-        )
+        reports = previous_year.person["council_tax_benefit_reported"].to_numpy()
+        if previous_basis is not None and previous_basis[1] is not None:
+            reports = previous_basis[1]
+        reports = reports * person_factors.to_numpy()
+        person["council_tax_benefit_reported"] = reports
+        if suspended.any():
+            ids = current_year.household["household_id"][suspended.to_numpy()]
+            person.loc[
+                person.person_household_id.isin(ids), "council_tax_benefit_reported"
+            ] = 0
         current_year.person = person
+    if suspended.any():
+        current_year._council_tax_basis = (bills, reports, deferred)
+        current_year.household.loc[suspended.to_numpy(), "council_tax"] = 0
+    elif hasattr(current_year, "_council_tax_basis"):
+        del current_year._council_tax_basis
     return current_year
 
 

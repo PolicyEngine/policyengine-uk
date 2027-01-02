@@ -219,7 +219,7 @@ def test_previous_council_on_move():
 
 def test_band_and_border_on_move():
     # LGFA 1992 ss. 5 and 74: band H is 18/9 of band D in Wales and 882/360 in
-    # Scotland, and band A 240/360. Last: no council entered before the move.
+    # Scotland, and band A 240/360. Last: no band entered before the move.
     shire = "ABERDEENSHIRE"
     homes = pd.DataFrame(
         {
