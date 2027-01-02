@@ -132,6 +132,7 @@ def test_zero_middle_rate():
 def test_scottish_passport():
     sim = Simulation(situation=family(9883.68, "HIGHER", 993.20, scotland=True))
     payment = sim.calculate("scottish_child_payment", 2026)
+    # Known annual reading (#4153). Two UC months trigger a full year.
     assert payment[1] == pytest.approx(1466.4000, abs=0.001)  # 52 * 28.20
 
 
@@ -214,10 +215,9 @@ def test_sibling_who_leaves_school(
     facts["benunits"]["family"]["members"] = members
     facts["households"]["home"]["members"] = members
     sim = Simulation(situation=facts)
-    # Both additions of £514.71 (£456.89) fall before September. Above about
-    # £16,384 the 32-bit total is stored to the nearest 0.002.
-    assert sim.calculate("universal_credit", year)[0] / 52 == pytest.approx(
-        expected / 52, abs=0.001
+    # Both additions of £514.71 (£456.89) fall before September.
+    assert sim.calculate("universal_credit", year)[0] == pytest.approx(
+        expected, abs=0.001
     )
 
 
@@ -230,3 +230,51 @@ def test_student_income_in_higher_months():
     assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
         393.1600, abs=0.001
     )
+
+
+@pytest.mark.parametrize(
+    "earnings,expected",
+    [(33008.28, 0.0200), (33008.40, 0.0000), (33008.52, 0.0000)],
+)
+def test_scottish_taper_limit(earnings, expected):
+    facts = family(1453.92, "HIGHER", 993.20, age=8, scotland=True)
+    facts["people"]["parent"]["uc_individual_earned_income"] = {2026: earnings}
+    sim = Simulation(situation=facts)
+    # 1243.55 - 121.16 - round_half_up(2040.70 * 55%) = 0.
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+    if not expected:
+        for name in ("scottish_child_payment", "winter_heating_payment"):
+            assert sim.calculate(name, 2026).sum() == 0.0000
+
+
+def test_london_taper_limit():
+    facts = family(8168.76, "HIGHER", 993.20, age=8)
+    facts["people"]["parent"]["employment_income"] = {2026: 24000}
+    sim = Simulation(situation=facts)
+    # 1243.55 - 680.73 - round_half_up(1023.30 * 55%) = 0.
+    assert sim.calculate("universal_credit", 2026)[0] == 0.0000
+    assert sim.calculate("cold_weather_payment", 2026).sum() == 0.0000
+
+
+@pytest.mark.parametrize("extra", range(21))
+def test_monthly_childcare_debts(extra):
+    facts = family(0, "HIGHER", 993.20, age=8)
+    facts["people"]["parent"]["employment_income"] = {2026: 6000}
+    facts["people"]["child"]["childcare_expenses"] = {2026: 12 * (500 + extra / 100)}
+    facts["benunits"]["family"].update(
+        uc_has_deduction={2026: True}, uc_deduction_rate={2026: 0.15}
+    )
+    sim = Simulation(situation=facts)
+    # Reg 34 covers 85%. Sch 6 takes 15% of 424.90, or 63.74 each month.
+    childcare = ((50000 + extra) * 85 + 50) // 100
+    award = (12 * (72884 + childcare) + 2 * 51471) / 100
+    assert sim.calculate("uc_deductions", 2026)[0] == pytest.approx(764.8800, abs=0.001)
+    assert sim.calculate("universal_credit_pre_benefit_cap", 2026)[0] == pytest.approx(
+        award, abs=0.001
+    )
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        award - 764.8800, abs=0.001
+    )
+    assert sim.calculate("uc_income_reduction", 2026)[0] >= 0

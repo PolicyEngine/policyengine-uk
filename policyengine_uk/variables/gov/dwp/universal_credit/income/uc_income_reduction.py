@@ -47,13 +47,6 @@ class uc_income_reduction(Variable):
                 # can differ from the year's mean in the maximum.
                 own = period_total(group, period, adjustment)
                 straddles |= (np.abs(own) > MONTHS_IN_YEAR * HALF_PENNY) & (total > 0)
-                # The cap and the debts of a family whose addition covers
-                # some months need an award that is the sum of its months,
-                # each with its deduction in whole pennies (reg 6).
-                disability = disabled_child_adjustment(group, period, parameters)
-                if disability is not None:
-                    varies = (np.abs(disability) > HALF_PENNY).any(axis=0)
-                    straddles |= varies & (total > 0)
                 if straddles.any():
                     awards = monthly_award_before_student_income(
                         group, period, parameters
@@ -103,7 +96,11 @@ class uc_income_reduction(Variable):
         # income. Every other family keeps the annual calculation, including
         # those in a mixed simulation.
         changes = 0 < suspended_months(parameters, period) < MONTHS_IN_YEAR
-        if not changes and not (student_income > 0).any():
+        monthly = changes | (student_income > 0)
+        disability = disabled_child_adjustment(benunit, period, parameters)
+        if disability is not None:
+            monthly |= (np.abs(disability) > HALF_PENNY).any(axis=0)
+        if not monthly.any():
             return reduction
         before = award_before_student_income(benunit, period, parameters)
         # Student income counts only in some assessment periods, so it takes off
@@ -118,4 +115,4 @@ class uc_income_reduction(Variable):
             taken_off = benunit("uc_student_income_reduction", period)
         remaining = max_(0, before - np.round(taken_off.astype(np.float64), 2))
         by_period = max_(0, maximum_credit - remaining)
-        return where(changes | (student_income > 0), by_period, reduction)
+        return where(monthly, by_period, reduction)
