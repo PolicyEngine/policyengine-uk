@@ -101,6 +101,8 @@ class housing_benefit_applicable_amount(Variable):
             + couple * couple_personal_allowance
             + lone_parent * lone_parent_personal_allowance
         ) * WEEKS_IN_YEAR
+        # Reg 22(1)(b) and Sch 3 para 2 (NI: reg 20(1)(b) and Sch 4 para 2).
+        child_amounts = benunit("housing_benefit_child_amounts", period)
         premiums = benunit("benefits_premiums", period)
         if period.start.year >= 2015:
             dwp = parameters(period).gov.dwp
@@ -129,6 +131,7 @@ class housing_benefit_applicable_amount(Variable):
         )
         return (
             personal_allowance
+            + child_amounts
             + premiums
             + family_premium
             + child_premiums

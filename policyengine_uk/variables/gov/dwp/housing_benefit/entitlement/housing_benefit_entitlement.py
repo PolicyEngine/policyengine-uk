@@ -69,8 +69,7 @@ def _esa_claim(benunit, period, decision):
 
 def _applicable_amount_too_low(benunit, period, parameters, decision, esa, past_claim):
     """Whether the applicable amount may leave out something the law gives this
-    family (SI 2006/213 Sch 3): the children's amounts (para 2, #2825), an ESA
-    component that the amount doesn't hold already (paras 23 and 24), the full
+    family (SI 2006/213 Sch 3): an ESA component that the amount doesn't hold already (paras 23 and 24), the full
     allowance for a single claimant under 25 on main-phase ESA (paras 1(1)(a)
     and 1A), or the disability premium for an award or blindness entered
     without the disability indicator (para 13), where an entry rules it out."""
@@ -191,9 +190,7 @@ def _applicable_amount_too_low(benunit, period, parameters, decision, esa, past_
     too_low = esa & ~counted & (~has_premium | lower_allowance)
     # The support component (para 24) brings the enhanced disability premium
     # (para 15), and together they are larger than the disability premium.
-    too_low = too_low | benunit.any(
-        person("is_child_or_young_person_for_housing_benefit", period) | supported
-    )
+    too_low = too_low | benunit.any(supported)
     awards = [
         "pip",
         "dla",
@@ -219,10 +216,9 @@ def _applicable_amount_too_low(benunit, period, parameters, decision, esa, past_
     # Para 22(1) precludes an ordinary premium beside the component, even
     # where the other partner has credits but no decision. Keep the existing
     # checks for a lower personal allowance rather than presuming it is missing.
-    return where(
-        component_in_amount & ~lower_allowance,
-        benunit.any(person("is_child_or_young_person_for_housing_benefit", period)),
-        too_low | (benunit.any(claimant & qualifies) & ~has_premium & ~ruled_out),
+    complete_amount = component_in_amount & ~lower_allowance
+    return ~complete_amount & (
+        too_low | (benunit.any(claimant & qualifies) & ~has_premium & ~ruled_out)
     )
 
 
@@ -304,7 +300,7 @@ class housing_benefit_entitlement(Variable):
         "bedrooms before deductions, less 65% of the excess of applicable "
         "income over the applicable amount. Social rent stays unreduced for a "
         "family above its applicable amount where the model may leave out part "
-        "of that amount (children's amounts, an ESA component, the full "
+        "of that amount (an ESA component, the full "
         "allowance on main-phase ESA under 25 or a disability premium), or "
         "an earnings disregard for caring, incapacity or limited capability "
         "for work. A larger applied disregard resolves the earnings shortfall "
@@ -424,9 +420,8 @@ class housing_benefit_entitlement(Variable):
         # Where the applicable amount or an earnings disregard is too low, the
         # taper already takes too much, and the spare bedroom reduction would
         # usually take the award further from the law. Keep the whole rent
-        # above the applicable amount there until the children's amounts
-        # (#2825) are added and the model works out the under-25 allowance and
-        # the disregards.
+        # above the applicable amount there until the model works out the
+        # under-25 allowance and the disregards.
         person = benunit.members
         decision = benunit.any(
             person("is_claimant_or_partner", period)

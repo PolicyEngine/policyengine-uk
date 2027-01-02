@@ -90,7 +90,10 @@
         benefits_premiums: 0
   output:
     is_lone_parent: true
-    housing_benefit_applicable_amount: 12_858.664
+    # 87.88 x 1.035 x 52: the child amount grows with prices.
+    housing_benefit_child_amounts: 4_729.7016
+    # The personal allowance is 12,858.664; the child amount comes on top.
+    housing_benefit_applicable_amount: 17_588.3656
 
 - name: April 2027 higher lone-parent pension-age HB allowance is the guarantee plus the Savings Credit maximum
   period: 2027
@@ -110,4 +113,7 @@
         benefits_premiums: 0
   output:
     is_lone_parent: true
-    housing_benefit_applicable_amount: 13_825.2712
+    # 87.88 x 1.035 x 52: the child amount grows with prices.
+    housing_benefit_child_amounts: 4_729.7016
+    # The personal allowance is 13,825.2712; the child amount comes on top.
+    housing_benefit_applicable_amount: 18_554.9728
