@@ -4,9 +4,9 @@ from policyengine_uk.variables.gov.dwp.num_disabled_claimants_or_partners_for_le
     meets_legacy_disability_premium_condition,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    earnings_component_weeks,
     has_disability_premium,
     hb_claimant_limited_capability,
-    main_phase_weeks,
 )
 
 
@@ -73,9 +73,9 @@ def additional_disregard_weeks(benunit, period, parameters):
     if period.start.year < 2015:
         return full_year * WEEKS_IN_YEAR
     p = parameters(period).gov.dwp.housing_benefit.means_test.income_disregard
-    support, work = main_phase_weeks(benunit, period, personal=True)
+    personal = earnings_component_weeks(benunit, period, parameters, personal=True)
     hours = person("weekly_hours", period)
-    weeks = benunit.max((hours >= p.worker_hours_lower) * (support + work))
+    weeks = benunit.max((hours >= p.worker_hours_lower) * personal)
     working_age = ~benunit("housing_benefit_pension_age_regulations_apply", period)
     if period.start.year >= 2018:
         return where(full_year, WEEKS_IN_YEAR, working_age * weeks)
@@ -104,8 +104,7 @@ def additional_disregard_weeks(benunit, period, parameters):
     other_routes = meets_additional_earnings_disregard_conditions(
         benunit, period, parameters, family, nobody
     )
-    support, work = main_phase_weeks(benunit, period)
-    component = benunit.max(support + work)
+    component = benunit.max(earnings_component_weeks(benunit, period, parameters))
     return where(
         other_routes | (qualifies & ~no_premium),
         WEEKS_IN_YEAR,

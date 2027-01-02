@@ -114,7 +114,7 @@ class housing_benefit_applicable_amount(Variable):
                 0,
                 work_weeks * dwp.ESA.contrib.work_related_activity_component,
             )
-            adjustment = support_group_adjustment(
+            adjustment, _ = support_group_adjustment(
                 benunit, period, parameters, support, work
             )
             premiums = premiums + where(

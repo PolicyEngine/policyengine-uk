@@ -1,0 +1,93 @@
+"""Working-age HB, SI 2006/213 reg B13 and Schedules 3 and 4."""
+
+import pytest
+
+from policyengine_uk import Simulation
+
+pytestmark = pytest.mark.usefixtures("cloned_uk_tax_benefit_system")
+
+
+def benefit(
+    *,
+    year=2024,
+    rent=7000,
+    rooms=1,
+    partner=None,
+    answer=None,
+    region="LONDON",
+    continuing=True,
+    **facts,
+):
+    def dated(values):
+        return {key: {year: value} for key, value in values.items()}
+
+    claimant = dict(
+        age=45,
+        housing_benefit_reported=5200,
+        is_housing_benefit_claimant=True,
+        uc_limited_capability_for_work=True,
+        uc_limited_capability_for_WRA=True,
+        had_main_phase_esa_claim=continuing,
+        receives_limited_capability_for_work_credits=continuing,
+        pip_m=1492.40,
+    )
+    people = {"first": dated({**claimant, **facts})}
+    if partner is not None:
+        people["second"] = dated({"age": 40, **partner})
+    family = dict(would_claim_uc=False, is_married=partner is not None)
+    if answer is not None:
+        family["housing_benefit_claimant_has_limited_capability_for_work"] = answer
+    home = dict(
+        tenure_type="RENT_FROM_COUNCIL", num_bedrooms=rooms, rent=rent, region=region
+    )
+    sim = Simulation(
+        situation=dict(
+            people=people,
+            benunits={"family": {"members": list(people), **dated(family)}},
+            households={"home": {"members": list(people), **dated(home)}},
+        )
+    )
+    return sim.calculate("housing_benefit", year)[0]
+
+
+def test_partner_pay():
+    # Sch 4 paras 3 and 17. Only the claimant has the decision.
+    # 7000 - .65 x (12500 - 52 x (20 + 142.25 + 29.75 + 47.70)).
+    result = benefit(
+        pip_m=0,
+        pip_dl=5644.60,
+        partner=dict(employment_income=12500, weekly_hours=20),
+    )
+    assert result == pytest.approx(6976.8600, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "year,pay,hours,rooms,rent,extra,expected",
+    [
+        # Rent after B13 less .65 x (pay - 52 x (159.05 + 20 + 17.10)).
+        (2024, 10400, 16, 1, 7000, dict(is_disabled_for_benefits=True), 6869.8700),
+        (
+            2024,
+            10400,
+            16,
+            1,
+            7000,
+            dict(region="SCOTLAND", pip_m=0, adp_mobility=1492.40),
+            6869.8700,
+        ),
+        # In 2026 the applicable amount is 8730.80.
+        (2026, 11000, 16, 1, 7000, dict(is_disabled_for_benefits=True), 6779.0000),
+        # At 15 hours only £20. 7500 - .65 x (10400 - 52 x 179.05).
+        (2024, 10400, 15, 3, 10000, {}, 6791.8900),
+    ],
+)
+def test_single_pay(year, pay, hours, rooms, rent, extra, expected):
+    result = benefit(
+        year=year,
+        employment_income=pay,
+        weekly_hours=hours,
+        rooms=rooms,
+        rent=rent,
+        **extra,
+    )
+    assert result == pytest.approx(expected, abs=0.001)

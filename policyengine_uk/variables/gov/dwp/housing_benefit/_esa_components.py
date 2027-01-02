@@ -9,6 +9,7 @@ from policyengine_uk.utils.assessed_esa_award import assessed_award_weeks
 from policyengine_uk.utils.state_pension import explicitly_false_rows
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
+    entered_uc_decision,
     has_hb_child,
     hb_claimant_limited_capability,
 )
@@ -170,7 +171,7 @@ def support_group_adjustment(benunit, period, parameters, support, work):
     take_ordinary = (ordinary > 0) & (
         other_claimant | (weeks == 0) | (ordinary >= through_support)
     )
-    return where(
+    adjustment = where(
         component_weeks > 0,
         where(take_ordinary, ordinary, through_support) - included,
         where(
@@ -179,3 +180,19 @@ def support_group_adjustment(benunit, period, parameters, support, work):
             extra - benunit("disability_premium", period) * excluded,
         ),
     )
+    return adjustment, where(take_ordinary, 0, component_weeks)
+
+
+def earnings_component_weeks(benunit, period, parameters, personal=False):
+    """Sch 4 paras 3 and 17. Return weeks per person for the hours test."""
+    support, work = main_phase_weeks(benunit, period, personal=personal)
+    weeks = support + work
+    person = benunit.members
+    decision = entered_uc_decision(person, period)
+    if not decision.any():
+        return weeks
+    _, included = support_group_adjustment(benunit, period, parameters, support, work)
+    # A couple's worker needs their own decision for paragraph 17(2)(b)(v).
+    # For paragraph 3 the caller takes the maximum over both partners.
+    member = person("is_claimant_or_partner", period)
+    return max_(weeks, member * decision * benunit.project(included))
