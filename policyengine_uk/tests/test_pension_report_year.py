@@ -181,6 +181,81 @@ def test_birth_date_without_an_age_beside_others(people, weekly, backwards, one_
     )
 
 
+def report_2025(born, ages, dated):
+    amount = {1944: 9188.40, 1946: 9175.40, 1955: 11973.00}[born]
+    person = {
+        "age": {year: year - born for year in ages},
+        "state_pension_reported": {2025: amount},
+    }
+    if dated:
+        person["date_of_birth"] = {dated: born * 10000 + 601}
+    # SI 2026/148: £184.90 and 25p from 80, or £241.30.
+    return person, 241.30 if born == 1955 else 185.15
+
+
+@pytest.mark.parametrize("rebuilt", [False, True])
+@pytest.mark.parametrize("backwards", [False, True])
+@pytest.mark.parametrize(
+    "people",
+    [
+        [(1946, [2024, 2026], 2026), (1946, [2025, 2026], None)],
+        [(1946, [2025, 2026], 2026), (1955, [2024], None)],
+        [(1955, [2024, 2026], 2026), (1944, [2025], None)],
+        # A date for a later year has nothing to say about 2026.
+        [(1946, [2024, 2026], 2027), (1944, [2025, 2026], None)],
+        [
+            (1955, [2024], None),
+            (1944, [2025], None),
+            (1955, [2026], None),
+            (1946, [2025, 2026], 2026),
+        ],
+        [
+            (1944, [2025, 2026], 2026),
+            (1955, [2025, 2026], 2026),
+            (1955, [2024, 2026], 2026),
+            (1944, [2025], None),
+            (1946, [2026], 2026),
+            (1955, [2026], 2026),
+        ],
+    ],
+)
+def test_separate_homes_with_ages_for_different_years(people, backwards, rebuilt):
+    """A home's entries don't stop the calculation of another home."""
+    homes = [report_2025(*person) for person in people]
+    if backwards:
+        homes.reverse()
+    units = {str(i): {"members": [str(i)]} for i in range(len(homes))}
+    situation = {
+        "people": {str(i): person for i, (person, _) in enumerate(homes)},
+        "benunits": units,
+        "households": {
+            i: {**home, "region": {2026: "LONDON"}} for i, home in units.items()
+        },
+    }
+    if rebuilt:
+        template = Simulation(situation={"people": {"one": {"age": {2026: 35}}}})
+        sim = template.clone(clone_tax_benefit_system=False)
+        sim.build_from_situation(situation)
+        sim.input_variables = sim.get_known_variables()
+        sim.calculated_periods = []
+    else:
+        sim = Simulation(situation=situation)
+    assert np.isfinite(sim.calculate("household_net_income", 2026)).all()
+    assert (sim.calculate("state_pension", 2026) / 52).tolist() == pytest.approx(
+        [weekly for _, weekly in homes], abs=0.001
+    )
+
+
+def test_an_entered_birth_date_still_has_to_fit_the_age():
+    person = {
+        "age": {2025: 81, 2026: 82},
+        "date_of_birth": {2025: 19850406},
+        "state_pension_reported": {2025: 9188.40},
+    }
+    with pytest.raises(ValueError, match="19850406 is aged 40 on 6 October 2025"):
+        household(2026, person).calculate("state_pension", 2026)
+
+
 @pytest.mark.parametrize(
     "year,expected",
     [

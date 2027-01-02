@@ -382,20 +382,37 @@ def _report_age_given(person, period, when):
     return given
 
 
+def _worked_out_birth_conflicts(person, when):
+    """Whether somebody's birth date for ``when`` belongs to another age.
+
+    Building a simulation from a situation works out a birth date for everybody
+    once one is entered for any year. Somebody without an age for that year then
+    gets the date of the default age, before an earlier age is carried into the
+    year. A rebuilt simulation keeps that date, and the pension type would stop
+    everybody's calculation over it. An entered date is still checked.
+    """
+    birth = person("date_of_birth", when)
+    dated = when.start.year - birth // 10000 - (birth % 10000 > 1006)
+    conflict = (birth > 0) & (dated != np.floor(person("age", when)))
+    return conflict.any() and np.any(conflict & ~_birth_date_given(person, when))
+
+
 def report_age_and_basic_status(person, period, year):
     """Keep explicit report ages. Otherwise date the calculation-year cohort."""
-
-    def basic(at):
-        if at.start.year < FIRST_TIMETABLE_YEAR:
-            return np.ones(person.count, dtype=bool)
-        kind = person("state_pension_type", at)
-        return kind == kind.possible_values.BASIC
 
     when = period_(year)
     age = person("age", when)
     given = _report_age_given(person, period, when)
+
+    def basic_at_report():
+        if year < FIRST_TIMETABLE_YEAR:
+            return np.ones(person.count, dtype=bool)
+        at = period if _worked_out_birth_conflicts(person, when) else when
+        kind = person("state_pension_type", at)
+        return kind == kind.possible_values.BASIC
+
     if np.all(given):
-        return age, basic(when)
+        return age, basic_at_report()
 
     # Asking for the earlier pension type can validate a supplied birth
     # date against a default age of 40. Use the current cohort instead.
@@ -413,9 +430,10 @@ def report_age_and_basic_status(person, period, year):
         inferred = np.where(
             born, year - birth // 10000 - (birth % 10000 > 1006), inferred
         )
-    on_basic = basic(period)
+    kind = person("state_pension_type", period)
+    on_basic = kind == kind.possible_values.BASIC
     if given.any() and not np.any(~given & born):
-        on_basic = np.where(given, basic(when), on_basic)
+        on_basic = np.where(given, basic_at_report(), on_basic)
     return np.where(given, age, inferred), on_basic
 
 
@@ -993,6 +1011,8 @@ def _split_cohort(person, period, when, current):
     given = _report_age_given(person, period, when)
     # A precise current date also identifies the cohort at observation.
     given &= ~_birth_date_given(person, period)
+    if given.any() and _worked_out_birth_conflicts(person, when):
+        given[:] = False
     if given.all():
         return person("state_pension_type", when), person("is_SP_age", when)
 
