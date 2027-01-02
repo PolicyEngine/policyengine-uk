@@ -449,6 +449,56 @@ def test_frozen_bill_that_came_to_the_named_charge(share, band, part):
         )
 
 
+@pytest.mark.parametrize(
+    "charge, expected",
+    [(1363.80, 1715.1152), (1363.84, 1715.0648), (1373.82, 1702.6059)],
+)
+def test_frozen_bill_close_to_the_named_charge(charge, expected):
+    """1363.82 x 1715.09 / charge. National growth would give £1,461.15."""
+    p = parameters.clone()
+    p.gov.local_authorities.council_tax.band_d.amounts.FALKIRK.update(
+        start=instant("2025-01-01"), stop=instant("2025-12-31"), value=charge
+    )
+    for name, value in (("in_effect", True), ("maximum_bill_growth", 0)):
+        p.get_child(CAP_PATH + "." + name).update(
+            start=instant("2025-01-01"), stop=instant("2025-12-31"), value=value
+        )
+    old = homes(2024, [None], "D", [1363.82])
+    for bill in (1363.82, expected):
+        old = step(old, p, local_authority="FALKIRK")
+        assert old.household.council_tax.iloc[0] == pytest.approx(bill, abs=0.001)
+
+
+@pytest.mark.parametrize("later", [None, 1000])
+@pytest.mark.parametrize(
+    "growth, charge, first, second",
+    [
+        # National growth of 1.0386 / 1.0013 follows. The bill was never a
+        # share of a penny or of £5,000.
+        (0, 0.01, 1611.0000, 1671.0123),
+        (0.02, 5000, 1643.2200, 1704.4325),
+    ],
+)
+def test_limit_keeps_a_bill_off_the_named_charge(growth, charge, first, second, later):
+    p = parameters.clone()
+    amount = p.gov.local_authorities.council_tax.band_d.amounts.GLASGOW_CITY
+    for year, value in ((2026, charge), (2027, later)):
+        if value is not None:
+            amount.update(
+                start=instant(f"{year}-01-01"),
+                stop=instant(f"{year}-12-31"),
+                value=value,
+            )
+    for name, value in (("in_effect", True), ("maximum_bill_growth", growth)):
+        p.get_child(CAP_PATH + "." + name).update(
+            start=instant("2026-01-01"), stop=instant("2026-12-31"), value=value
+        )
+    old = homes(2025, "GLASGOW_CITY", "D", [1611.00])
+    for bill in (first, second):
+        old = step(old, p)
+        assert old.household.council_tax.iloc[0] == pytest.approx(bill, abs=0.001)
+
+
 def test_return_to_the_forecast_after_growth_changed_in_a_built_tree():
     p = growth_changed_in_a_built_tree(2028)
     p.gov.local_authorities.council_tax.band_d.amounts.GLASGOW_CITY.update(

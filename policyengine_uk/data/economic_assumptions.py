@@ -1398,15 +1398,15 @@ def _local_charges(parameters, councils, year, with_forecast, arrived=None):
 
 
 def _bill_follows_charge(parameters, councils, bands, reduced, bills, year):
-    """Whether a bill is the council's charge for its band, whole or with a
-    discount of a quarter or a half (LGFA 1992 s 79)."""
+    """Whether a bill is within 1% of the council's charge for its band, whole
+    or with a discount of a quarter or a half (LGFA 1992 s 79)."""
     amounts = parameters.gov.local_authorities.council_tax.band_d.amounts
     charge = councils.map(
         {name: amounts.children[name](str(year)) for name in councils.unique()}
     ).astype(float)
     nation = pd.Series("scotland", index=councils.index)
     whole = charge * _band_proportions(parameters, nation, bands, reduced, year)
-    return sum((bills - whole * part).abs() < 0.01 for part in (1, 0.75, 0.5)) > 0
+    return sum((bills / whole - part).abs() < part / 100 for part in (1, 0.75, 0.5)) > 0
 
 
 def _band_proportions(parameters, nations, bands, reduced, year):
@@ -1584,13 +1584,14 @@ def uprate_council_tax(
                 ratios *= previous_basis[2][rows]
             if frozen:
                 suspended.loc[rows] = False
-            factors[rows] = ratios.where(
-                suspended[rows], _limited_scottish_factor(ratios, limit)
-            )
+            limited = _limited_scottish_factor(ratios, limit)
+            # A freeze or cap can keep the bill off a charge that a reform names.
+            off_charge.loc[rows] |= named[rows] & (ratios != limited) & ~suspended[rows]
+            factors[rows] = ratios.where(suspended[rows], limited)
 
     if off_charge.any() and "council_tax_band" in current_year.household:
-        # A bill that came to the named charge all the same, as in a freeze,
-        # is a share of it.
+        # A bill that came close to the named charge all the same, as in a
+        # freeze, is a share of it.
         rows = off_charge.index[off_charge & ~suspended]
         observed = previous_year.household["council_tax"]
         if previous_basis is not None:
