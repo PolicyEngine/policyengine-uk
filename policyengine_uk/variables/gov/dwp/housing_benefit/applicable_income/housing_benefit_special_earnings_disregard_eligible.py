@@ -1,7 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.variables.gov.dwp.housing_benefit._esa_components import (
+    earnings_component_weeks,
     has_disability_premium,
-    main_phase_weeks,
 )
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_severe_disability_premium import (
     _working_age_hospital_scope,
@@ -81,8 +81,8 @@ class housing_benefit_special_earnings_disregard_eligible(Variable):
         # only where benefits_premiums puts it in a working-age applicable
         # amount. The premium's rates start in 2015-16.
         if period.start.year >= FIRST_PREMIUM_RATE_YEAR:
-            support, work = main_phase_weeks(benunit, period)
-            working = working | benunit.any(support + work > 0)
+            weeks = earnings_component_weeks(benunit, period, parameters)
+            working = working | benunit.any(weeks > 0)
             working = working | (
                 _working_age_hospital_scope(benunit, period, parameters)
                 & (benunit("housing_benefit_severe_disability_premium", period) > 0)
