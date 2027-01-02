@@ -1,6 +1,7 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.income_tax import exact_total
 from policyengine_uk.utils.single_precision import exact_amount
+from policyengine_uk.utils.unrelated_inputs import entered_in_period
 
 
 class payroll_giving_deduction(Variable):
@@ -14,8 +15,7 @@ class payroll_giving_deduction(Variable):
     def formula(person, period, parameters):
         donation = person("payroll_giving", period)
         # A current entry already states the amount actually withheld.
-        holder = person.get_holder("payroll_giving")
-        if period in holder.get_input_periods(person.simulation.branch_name):
+        if entered_in_period(person, "payroll_giving", period):
             return donation
         if not donation.any():
             return donation
