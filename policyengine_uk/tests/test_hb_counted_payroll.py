@@ -113,10 +113,12 @@ def test_car_that_withdraws_the_personal_allowance():
     sim = Simulation(situation=situation(2026, cases, rent=13_000))
     # The car is no income here, but ITA 2007 s 35 still counts it. Income of
     # £110,000 leaves an allowance of £7,570, and £137,000 leaves none.
-    # Tax on the pension: 20% of £8,930 or of £16,500. The £300 of pay left
-    # after PAYE is within the £520 disregard, so none of it counts.
-    # With the partner's £9,000, income is £23,714 or £22,200.
+    # Without £500 pay, s 35 restores £250 in the first case only.
+    # The car still counts for the taper. Pension tax is 20% of £8,680
+    # or £16,500. Pay adds £150 or £100 of tax, below the £200 withheld.
+    # The £300 net fits under £520. Including the partner's £9,000 gives
+    # £25,500 - £1,736 = £23,764 or £25,500 - £3,300 = £22,200.
     # Rent less 65% of the part above £383.35 a week.
     assert sim.calculate("housing_benefit", 2026) == pytest.approx(
-        [10_543.1300, 11_527.2300] * 2, abs=0.001
+        [10_510.6300, 11_527.2300] * 2, abs=0.001
     )
