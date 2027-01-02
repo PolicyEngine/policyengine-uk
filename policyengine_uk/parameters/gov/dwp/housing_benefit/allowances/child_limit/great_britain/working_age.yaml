@@ -1,0 +1,20 @@
+description: >-
+  Number of children and young persons whose amounts the Housing Benefit
+  applicable amount includes under the working-age regulations of Great Britain,
+  unless a Child Tax Credit award includes more. Annual formulas read the
+  value on 30 April, so 2017-18 to 2025-26 are the limited years.
+values:
+  2006-03-06: .inf
+  2017-04-06: 2
+  2026-04-06: .inf
+metadata:
+  unit: child
+  period: year
+  label: Housing Benefit working-age child limit (Great Britain)
+  reference:
+    - title: The Housing Benefit Regulations 2006, regulation 22(1)(b)
+      href: https://www.legislation.gov.uk/uksi/2006/213/regulation/22
+    - title: The Social Security (Restrictions on Amounts for Children and Qualifying Young Persons) Amendment Regulations 2017 (SI 2017/376), regulations 1 and 7
+      href: https://www.legislation.gov.uk/uksi/2017/376/made
+    - title: The Social Security (Removal of Two Child Limit) (Consequential Amendments) Regulations 2026 (SI 2026/316), regulations 1 and 2
+      href: https://www.legislation.gov.uk/uksi/2026/316/made

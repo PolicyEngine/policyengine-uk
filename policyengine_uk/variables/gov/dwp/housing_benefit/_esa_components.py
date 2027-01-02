@@ -10,7 +10,6 @@ from policyengine_uk.utils.state_pension import explicitly_false_rows
 from policyengine_uk.utils.supplied_inputs import supplied_input
 from policyengine_uk.variables.gov.dwp.housing_benefit.housing_benefit_claimant_has_limited_capability_for_work import (
     entered_uc_decision,
-    has_hb_child,
     hb_claimant_limited_capability,
 )
 
@@ -160,12 +159,6 @@ def support_group_adjustment(benunit, period, parameters, support, work):
     open_choice = unnamed & ~declined
     activity = supplied_input(person, "uc_limited_capability_for_WRA", period)
     if activity is not None:
-        open_choice |= (
-            benunit.any(member & activity)
-            & has_hb_child(benunit, period)
-            & ~declined
-            & ~excluded
-        )
         own_support, _, assessment = assessed_award_weeks(person, period)
         dated = (own_support > 0) & (assessment > 0)
         decided = candidate * activity * where(dated, own_support, WEEKS_IN_YEAR)

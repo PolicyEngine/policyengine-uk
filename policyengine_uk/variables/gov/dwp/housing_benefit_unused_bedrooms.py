@@ -21,7 +21,12 @@ def has_spare_bedroom(benunit, period):
     applicable_amount = exact_weekly_pence(
         benunit("housing_benefit_applicable_amount", period)
     )
-    reduced = (income > applicable_amount) | (
+    # The children's amounts are in the applicable amount, and they are what
+    # made it too low for a family with children.
+    has_child = benunit.any(
+        benunit.members("is_child_or_young_person_for_housing_benefit", period)
+    )
+    reduced = ((income > applicable_amount) & ~has_child) | (
         benunit("housing_benefit_non_dep_deductions", period) > 0
     )
     # A looked-after young person whom the Leaving Care Act excludes has an
