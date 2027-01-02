@@ -70,11 +70,20 @@ the same share pays £241.30 × 52, or £12,547.60. A later report replaces
 that person's earlier amount, even when the replacement is zero. A partner's
 entry leaves it alone. Enter any included annual late-claim increase as
 `state_pension_increase_in_payment` so that it follows prices separately.
-For the split and the 25p addition, the model uses the age entered for
-the report year, or else a birth date entered for that year. If only an
-earlier age is available, it stays fixed.
-If only the calculation year has an age, the model dates the report from
-that person's age or birth date in the calculation year.
+
+In a household entered by hand, a birth date in the report year identifies
+the pension type in later years and dates the 25p age addition in the report.
+A birth date entered for the calculation year takes precedence for the type.
+If the earlier birth date conflicts with an age entered for the calculation
+year, the model keeps that age and infers the type from it. The calculation
+year still needs an age high enough for a pension. The default age is 40.
+An earlier age stays fixed unless updated. Without a report-year age or
+birth date, the model dates the report from the calculation year when an
+age is entered there.
+
+The pension age timetable starts on 19 July 1995. Annual reports before
+that date count as basic pensions. For reports before 2002 the model uses
+the first available full rate (£75.50 a week in 2002) to estimate the share.
 
 With zero weeks the model adds no further increase. With weeks it
 adds an increase on the whole reported amount apart from the age addition, so
@@ -295,11 +304,12 @@ September CPI (article 11 of each Order). Until the fix for
 model uprated the part above the full rate by the full rate too.
 
 For the years the Up-rating Orders cover (to April 2026), the model
-reproduces each Order's percentage exactly. For later years the Act sets a
+uses each Order's percentage. Rounding the price index to five decimal
+places can shift the annual amount by a few pence. For later years the Act sets a
 floor, not a rate: the Order must raise additional pensions "by a percentage
 not less than" the rise in prices (s.150(2)), and protected payments by no
-less (s.151A(3)). The model pays exactly September CPI, the floor and what
-every Order has given. A reform that raises the part above the full rate by
+less (s.151A(3)). The model uses September CPI for that floor.
+A reform that raises the part above the full rate by
 more has no parameter to set; it needs a reform to this variable.
 
 To separate additional pension below the full rate, supply
@@ -315,9 +325,11 @@ The person must have reached State Pension age in that year and have the
 fitted BASIC or NEW type both then and in the simulated year. Otherwise
 the model uses the default split for that person. It warns about mismatched
 types and amounts on positive reports. Use NOT_SUPPLIED with two zeros for
-someone without a split. Invalid amounts and incomplete monetary pairs raise
-an error. A stored, redefined or abolished component takes precedence and
-disables the split for that period. After raw holder edits or deletions,
+someone without a split. Invalid amounts raise an error. In a household
+entered by hand, half a split from an earlier year is ignored with a warning.
+Entering only one of the two amounts stops the calculation in the report
+year itself and in a dataset. A stored, redefined or abolished component
+takes precedence and disables the split for that period. After raw holder edits or deletions,
 call `simulation.reset_calculations()` before calculating again.
 
 So a reform to the full rates, or to the triple lock, moves only basic and
