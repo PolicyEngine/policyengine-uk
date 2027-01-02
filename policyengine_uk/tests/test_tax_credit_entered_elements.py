@@ -200,6 +200,10 @@ def test_zero_assessment_counts(name):
         (20240908, 5200, 4524, 3367.7600),
         (20240908, 5200, 4940, 3640.0000),
         (20240907, 5200, 4524, 3376.4400),
+        # £187 a week lasts four weeks: from Sunday 11 August, 127 days.
+        (20240814, 5200, 4524, 3610.7000),
+        # £200 a week outlasts the older child's care: from Sunday 1 September.
+        (20240907, 5200, 10400, 5814.0500),
         (20241006, 5200, 5200, 3360.7800),
         # Actual spending and mixed entries record the input convention,
         # not the law's amount. £2,200 / 52 rounds up to £43 a week.

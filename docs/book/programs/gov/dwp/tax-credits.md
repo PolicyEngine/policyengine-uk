@@ -222,8 +222,8 @@ do:
   The higher limit for two children then waits too: a period has one charge
   and one limit, and a rise below £10 starts no new period
   ([SI 2002/2008, regulation 7](https://www.legislation.gov.uk/uksi/2002/2008/regulation/7)).
-  HMRC counts a rise from the Sunday of its week. The model counts it from
-  the birth, up to six days later.
+  A rise of £10 or more counts from the Sunday of its week, or from 6 April
+  if that is later. The model assumes it was reported within a month.
   A total on the claimant alone uses the one-child cap even with two children.
   In 2024-25, £20,800 on the claimant gives £6,387.50. Entering £10,400
   on each of two eligible children gives £10,950.73.
