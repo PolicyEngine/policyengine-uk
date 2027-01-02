@@ -198,6 +198,54 @@ def test_pay_keeps_the_tax_of_both_spouses(region, first, second, expected):
     np.testing.assert_allclose(deduction, expected, rtol=0, atol=0.001)
 
 
+@pytest.mark.parametrize(
+    "share, pay, second_pay, expected, reduction",
+    [
+        # Nobody transfers. (£11,970 + £4,900 - £12,570) x 20% is £860, and
+        # the other spouse pays (£14,070 + £400 - £12,570) x 20% = £380.
+        (600, 4900, 400, 1240.0000, 70.8400),
+        # £10,570 + £800 is below the allowance. The other pays £1,500 x 20%.
+        (2000, 800, 0, 300.0000, 1062.8400),
+    ],
+)
+def test_pension_share_left_out_beside_pay(share, pay, second_pay, expected, reduction):
+    # WSI 2013/3029 Sch 1 para 11(13) and Sch 4 para 22.
+    first = {
+        "private_pension_income": 12570,
+        "employment_income": pay,
+        "part_2_capital_income": share,
+        "part_2_capital_income_in_private_pension": share,
+        "part_2_capital_value": 10000,
+    }
+    second = {"private_pension_income": 14070, "employment_income": second_pay}
+    deduction, award = results(
+        [("WALES", [first, second], 0, {}), ("WALES", [second, first], 0, {})]
+    )
+    np.testing.assert_allclose(deduction, expected, rtol=0, atol=0.001)
+    np.testing.assert_allclose(award, reduction, rtol=0, atol=0.001)
+
+
+@pytest.mark.parametrize("entered", [False, True])
+def test_annual_charge_that_the_pay_brings_in(entered):
+    # FA 2004 s 227. £800 of pay moves £800 of pension saving from the 20% to
+    # the 40% band, £160. Nobody transfers: (£3,000 + £800) x 20% is £760, and
+    # the other spouse pays (£12,800 - £12,570) x 20% = £46.
+    first = {
+        "private_pension_income": 15570,
+        "employment_income": 800,
+        "savings_interest_income": 600,
+        "pension_annual_allowance_chargeable_amount": 36200,
+    }
+    if entered:
+        first[PENSION_CHARGE] = 7820
+    second = {"private_pension_income": 12000, "employment_income": 800}
+    deduction, award = results(
+        [("SOUTH_EAST", [first, second], 0, {}), ("SOUTH_EAST", [second, first], 0, {})]
+    )
+    np.testing.assert_allclose(deduction, 966.0000, rtol=0, atol=0.001)
+    np.testing.assert_allclose(award, 450.0400, rtol=0, atol=0.001)
+
+
 @pytest.mark.parametrize("gift", [0, 718, 719, 720])
 def test_gift_aid_that_the_pay_just_covers(gift):
     # ITA 2007 s 423. Nobody transfers. £900 x 20% covers the £180 reclaimed on
