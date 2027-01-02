@@ -59,7 +59,10 @@ standard allowance. The rules for the main ones are:
 
 Paragraphs 3 and 4 of Schedule 6 set further limits. The law rounds each month's
 percentage to the nearest penny (paragraph 1(2)); the model does so only where it
-works out deductions month by month. For rent,
+works out deductions month by month. This includes a calculated part-year
+disabled child addition even when the family has no income above the work
+allowance. The model sums the monthly awards before debts. An entered annual
+award or income reduction keeps the yearly calculation. For rent,
 service charges and overpayments, the model's constant share is an assumption.
 
 ### The part above the cap
