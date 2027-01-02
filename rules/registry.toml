@@ -1726,6 +1726,30 @@ reason = "It asks whether a reform has replaced or neutralized a rent, which onl
 until = "Core says whether a reform has changed a variable's formula"
 
 [[include.exception]]
+rule = "core.formulas.branches"
+path = "policyengine_uk/utils/state_pension.py"
+function = "data_year_cap_split"
+finding = "person.simulation.clone(clone_tax_benefit_system=False)"
+reason = "A direct split read can have a birth date without an age. The copy isolates the report's October age from entitlement calculations."
+until = "The report cohort can be calculated from a birth date without reading the age input"
+
+[[include.exception]]
+rule = "core.formulas.state-outside-values"
+path = "policyengine_uk/utils/state_pension.py"
+function = "data_year_cap_split"
+finding = "dated_sim.tracer"
+reason = "The copy needs the calling formula's trace so nested reads of the pension type return enums instead of display strings."
+until = "The report cohort no longer needs a simulation copy"
+
+[[include.exception]]
+rule = "core.formulas.stores-values"
+path = "policyengine_uk/utils/state_pension.py"
+function = "data_year_cap_split"
+finding = "dated_sim.set_input('age', period, np.where(missing, age, person('age', period)))"
+reason = "Only the copy receives the age implied by a birth date, and only where no age was entered. This avoids validating the date against age 40."
+until = "The report cohort can be calculated from a birth date without reading the age input"
+
+[[include.exception]]
 rule = "core.formulas.current-law"
 path = "policyengine_uk/utils/state_pension.py"
 function = "current_law_state_pension"
