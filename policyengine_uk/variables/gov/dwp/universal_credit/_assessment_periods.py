@@ -225,8 +225,8 @@ def monthly_award_before_student_income(benunit, period, parameters):
     if childcare is not None:
         maximum = maximum + childcare
     if disability is not None:
-        varies = (np.abs(disability) > HALF_PENNY).any(axis=0)
-        maximum = maximum + disability
+        varies = entitled & (np.abs(disability) > HALF_PENNY).any(axis=0)
+        maximum = maximum + disability * entitled
         # Reg 34. Round the covered charge before adding it to the other
         # elements, which can themselves have fractional projected rates.
         costs = benunit("uc_childcare_element", period).astype(float)
@@ -263,7 +263,7 @@ def monthly_award_before_student_income(benunit, period, parameters):
     if disability is not None:
         exact = assessment_earnings(benunit, period, parameters)
         taper = where(varies, rounded_taper(exact, p.reduction_rate), taper)
-    return entitled * max_(
+    return max_(
         0,
         nearest_penny(maximum / MONTHS_IN_YEAR)
         - taper
