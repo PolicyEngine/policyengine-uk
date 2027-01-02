@@ -1,5 +1,8 @@
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.state_pension import pension_cohort_months
+from policyengine_uk.utils.state_pension import (
+    basic_split_at_boundary,
+    pension_cohort_months,
+)
 from policyengine_uk.utils.state_pension_age import new_state_pension_start
 
 
@@ -38,6 +41,10 @@ class state_pension_type(Variable):
                 pension_cohort_months(person, period, parameters)
                 > months_from_start_to_mid_year
             )
+            if first_year == 2016 and np.any(is_sp_age & ~reached_before_start):
+                reached_before_start |= basic_split_at_boundary(
+                    person, period, parameters
+                )
             values_if_sp_age = where(
                 reached_before_start, StatePensionType.BASIC, StatePensionType.NEW
             )

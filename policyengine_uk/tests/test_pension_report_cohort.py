@@ -76,10 +76,11 @@ def test_dated_additional_pension(report, expected):
 @pytest.mark.parametrize("years", [(2024,), (2025,), (2024, 2025), ()])
 def test_scheme_boundary(gender, birth_year, day, years):
     born = birth_year * 10000 + 400 + day
-    # Pensions Act 2014 s.1(2). Without a date, whole age implies 6 April.
-    # NEW ignores the BASIC split and pays £2600 x 230.25 / 221.20.
+    # Pensions Act 2014 s.1(2), Pensions Act 1995 Sch 4. Without a date
+    # both schemes fit the age, so the BASIC add-on gets £50 x 52 x 1.017.
+    # A dated NEW pension ignores that split and pays £2600 x 230.25 / 221.20.
     amount = additional(2024, gender, born, dict.fromkeys(years, born))
-    if years and day == 5:
+    if not years or day == 5:
         check_additional(amount, 2024, 2644.2000)
     else:
         assert amount == pytest.approx(2706.3743, abs=0.001)

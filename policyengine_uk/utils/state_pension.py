@@ -1012,6 +1012,69 @@ def _split_cohort(person, period, when, current):
     return kind, eligible
 
 
+def _ambiguous_scheme(person, period, when):
+    """Whole October ages straddling 6 April 1951 (men) or 1953 (women)."""
+    # Pensions Act 2014 s.1(2) and Pensions Act 1995 Sch 4. The default
+    # six months since the birthday puts both cohorts exactly on 6 April.
+    boundary = np.where(person("is_male", period), 1951, 1953)
+    possible = np.zeros(person.count, dtype=bool)
+    excluded = np.zeros(person.count, dtype=bool)
+    for at in {period, when}:
+        age = person("age", at)
+        entered = supplied_rows(person, "age", at)
+        entered &= split_amount_rows(person, "age", at, entered)
+        possible |= entered
+        excluded |= entered & (age != at.start.year - boundary)
+        months = "months_since_last_birthday"
+        supplied = supplied_rows(person, months, at)
+        excluded |= supplied & split_amount_rows(person, months, at, supplied)
+    for at in person.get_holder("date_of_birth").get_input_periods(
+        person.simulation.branch_name
+    ):
+        excluded |= _birth_date_given(person, at)
+    return possible & ~excluded
+
+
+def basic_split_at_boundary(person, period, parameters):
+    """Let a complete, reconciled split resolve an otherwise ambiguous age."""
+    basic = np.zeros(person.count, dtype=bool)
+    if state_pension_data_year(person) is not None:
+        return basic
+    years = observation_years(person, period)
+    for year in np.unique(years[years >= 2016]):
+        when = period_(int(year))
+        fitted = supplied_split_input(person, SPLIT_TYPE, when)
+        if fitted is None:
+            continue
+        rows = (years == year) & (fitted == fitted.possible_values.BASIC)
+        share = supplied_split_input(person, FLAT_SHARE, when)
+        addon = supplied_split_input(person, ADDON_WEEKLY_BASE, when)
+        rows &= split_amount_rows(person, FLAT_SHARE, when, share)
+        rows &= split_amount_rows(person, ADDON_WEEKLY_BASE, when, addon)
+        if not rows.any():
+            continue
+        rows &= _ambiguous_scheme(person, period, when)
+        if not rows.any():
+            continue
+        # The usual net report itself depends on the type. Remove the
+        # declared increase and any basic age addition here to avoid a cycle.
+        rates = current_law_state_pension()
+        increase, _ = declared_increase(person, period, parameters)
+        report = person("state_pension_reported", when)
+        net = report - np.maximum(increase, 0)
+        addition = rates.age_addition(when)
+        age = year - np.where(person("is_male", period), 1951, 1953)
+        weekly = (
+            net.astype(float) / WEEKS_IN_YEAR - (age >= addition.age) * addition.amount
+        )
+        rate = rates.basic_state_pension.amount(when)
+        difference = share.astype(float) * rate + addon - weekly
+        basic |= (
+            rows & (weekly > 0) & (np.abs(difference) <= _rounding_tolerance(weekly))
+        )
+    return basic
+
+
 def _split_in_use(person, period, data_year, *, applies=None):
     """Use only a split fitted to this person's live type and net report.
 

@@ -322,8 +322,12 @@ treats the £50 as a partial basic pension and raises it with the basic rate.
 The share times that year's legislated weekly rate plus the weekly add-on
 must match the weekly report less any age addition, allowing for rounding.
 The person must have reached State Pension age in that year and have the
-fitted BASIC or NEW type both then and in the simulated year. Otherwise
-the model uses the default split for that person. It warns about mismatched
+fitted BASIC or NEW type both then and in the simulated year. In a household,
+whole ages alone can leave the scheme uncertain for men born around 6 April
+1951 and women born around 6 April 1953. A complete split that matches the
+report resolves that uncertainty. An exact birth date takes precedence.
+If the checks fail, the model uses the default split for that person.
+It warns about mismatched
 types and amounts on positive reports. Use NOT_SUPPLIED with two zeros for
 someone without a split. Invalid amounts raise an error. In a household
 entered by hand, half a split from an earlier year is ignored with a warning.
