@@ -136,15 +136,17 @@ def no_reduction():
 
 
 @pytest.mark.parametrize(
-    "reform, expected",
+    "reform, pension, expected",
     [
-        # 12 * 728.84 + 2 * 514.71, less nothing or 9,883.68 / 2.
-        (no_reduction, 9775.5000),
-        (half_of_other_income, 4833.6600),
+        # 12 * 728.84 + 2 * 514.71, less nothing or half the pension.
+        (no_reduction, 9883.68, 9775.5000),
+        (no_reduction, 0.24, 9775.5000),
+        (half_of_other_income, 9883.68, 4833.6600),
+        (half_of_other_income, 0.48, 9775.2600),
     ],
 )
-def test_reform_of_the_income_reduction(reform, expected):
-    sim = Simulation(situation=family(9883.68, "HIGHER", 993.20), reform=reform())
+def test_reform_of_the_income_reduction(reform, pension, expected):
+    sim = Simulation(situation=family(pension, "HIGHER", 993.20), reform=reform())
     assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
         expected, abs=0.001
     )
@@ -373,6 +375,72 @@ def test_scottish_council_tax_reduction_after_school(pension, expected):
     facts["households"]["home"]["members"] = members
     sim = Simulation(situation=facts)
     assert sim.calculate(RELEVANT, 2026)[0] == pytest.approx(expected, abs=0.001)
+
+
+@pytest.mark.parametrize(
+    "childcare,expected",
+    [
+        # 85% of 804.30 a month is 683.655, which rounds up (reg. 6).
+        (9651.59, 17979.3000),  # 12 * (728.84 + 683.65) + 2 * 514.71
+        (9651.60, 17979.4200),  # 12 * (728.84 + 683.66) + 2 * 514.71
+        (9651.61, 17979.4200),
+    ],
+)
+def test_half_penny_of_childcare(childcare, expected):
+    facts = family(0, "HIGHER", 993.20, age=8)
+    facts["people"]["parent"]["employment_income"] = {2026: 6000}
+    facts["people"]["child"]["childcare_expenses"] = {2026: childcare}
+    sim = Simulation(situation=facts)
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        expected, abs=0.001
+    )
+    assert sim.calculate("uc_income_reduction", 2026)[0] == 0
+
+
+def test_childcare_choice_uses_the_award_that_is_paid():
+    facts = family(14649.72, "HIGHER", 1489.80, age=8)
+    facts["people"]["parent"]["employment_income"] = {2026: 12000}
+    facts["people"]["parent"]["employment_income_tax_paid"] = {2026: 0}
+    facts["people"]["child"]["childcare_expenses"] = {2026: 9651.60}
+    facts["people"]["child"]["tax_free_childcare_uses_qualifying_provider"] = {
+        2026: True
+    }
+    sim = Simulation(situation=facts)
+    # 12 * (728.84 + 683.66 - 1220.81 - 159.50) + 3 * 514.71, more than the
+    # top-up of 20% of 9,651.60, 1,930.32.
+    assert sim.calculate("universal_credit", 2026)[0] == pytest.approx(
+        1930.4100, abs=0.001
+    )
+    assert sim.calculate("tax_free_childcare", 2026).sum() == 0
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_debts_beside_a_school_leaver_in_2021(reverse):
+    facts = family(0, "HIGHER", 776.53, year=2021, age=8)
+    facts["people"]["leaver"] = {
+        "age": {2021: 16},
+        "months_since_last_birthday": {2021: 7},
+        "current_education": {2021: "NOT_IN_EDUCATION"},
+    }
+    if reverse:
+        facts["people"] = dict(reversed(facts["people"].items()))
+    members = list(facts["people"])
+    facts["benunits"]["family"] = {
+        "members": members,
+        "uc_has_deduction": {2021: True},
+        "uc_deduction_rate": {2021: 0.15},
+    }
+    facts["households"]["home"]["members"] = members
+    sim = Simulation(situation=facts)
+    # 2 * 1333.50 + 3 * 931.09 + 694.01 + 6 * 607.34 before debts. 15% of 411.51
+    # is 61.73 for six months, and of 324.84 is 48.73 for six.
+    assert sim.calculate("universal_credit_pre_benefit_cap", 2021)[0] == pytest.approx(
+        9798.3200, abs=0.001
+    )
+    assert sim.calculate("uc_deductions", 2021)[0] == pytest.approx(662.7600, abs=0.001)
+    assert sim.calculate("universal_credit", 2021)[0] == pytest.approx(
+        9135.5600, abs=0.001
+    )
 
 
 def test_student_income_in_higher_months():
