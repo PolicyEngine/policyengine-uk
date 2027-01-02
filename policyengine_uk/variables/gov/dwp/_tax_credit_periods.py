@@ -30,6 +30,15 @@ def childcare_days(period):
     return august_days(period) + 1 + (5 - september.weekday()) % 7
 
 
+def week_starts(period, days):
+    """The Sunday on or before each day, or 6 April if later.
+
+    Days outside the year stay: their week belongs to the next award."""
+    weekday = date(period.start.year, 4, 6).isoweekday()
+    sundays = np.maximum(0, days - (days + weekday) % 7)
+    return np.where(days < days_in_tax_year(period), sundays, days)
+
+
 def childcare_end_year(person, period, parameters):
     p = parameters(
         period
@@ -261,11 +270,13 @@ def child_element_days(benunit, period, parameters, durations):
 def child_intervals(benunit, period, starts, ends, *, care=False):
     """Advance each unit to its next event, grouping simultaneous births."""
     days = days_in_tax_year(period)
+    weeks = week_starts(period, starts) if care else starts
     start = np.zeros(benunit.count, dtype=np.int64)
     while np.any(start < days):
         current = benunit.project(start)
         present = (starts <= current) & (current < ends)
         event = np.where(starts > current, starts, np.where(present, ends, days))
+        event = np.where(weeks > current, weeks, event)
         # A family without members has no event: its minimum is infinite, and
         # some processors turn that into a negative whole number.
         end = np.minimum(benunit.min(event), days).astype(np.int64)
