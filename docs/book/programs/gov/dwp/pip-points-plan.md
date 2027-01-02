@@ -126,8 +126,12 @@ A person whose award uses the Scottish schedule (`uses_adp`) is scored on
 so a reform to PIP's points leaves their award alone. The inputs
 `adp_daily_living_category` and `adp_mobility_category` follow the rules above
 for a person with descriptors or activity points, and come before a PIP category
-for the same year. For anyone else they come before all PIP inputs, whatever
-the year.
+for the same year. For anyone else they come before a PIP category, whatever
+the year, and before total points for the same or an earlier year. Total points
+for a later year replace them, so 0 points end the award. An entered `NONE`
+stays in place against points for a year after the person reached age 65 or State
+Pension age, whichever is later, because a first claim isn't possible from then on
+(SSI 2022/54, regulation 22).
 
 ```{admonition} Status, December 2026
 A first step merged on 21 October 2026 as
