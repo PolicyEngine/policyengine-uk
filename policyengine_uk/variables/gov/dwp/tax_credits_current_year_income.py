@@ -128,7 +128,7 @@ class tax_credits_current_year_income(Variable):
         if bi.interactions.include_in_means_tests:
             STEP_2_COMPONENTS.append("basic_income")
         # Reg. 4(5) allows the ITEPA s. 713 deduction from employment income.
-        income += total(STEP_2_COMPONENTS) - total(["payroll_giving"])
+        income += total(STEP_2_COMPONENTS) - total(["payroll_giving_deduction"])
         # Reg 4(1)(g): statutory sick pay in full. It is a payment, so a
         # negative entry doesn't lower the income.
         sick_pay = max_(exact_from_parts(person, "statutory_sick_pay", period), 0)

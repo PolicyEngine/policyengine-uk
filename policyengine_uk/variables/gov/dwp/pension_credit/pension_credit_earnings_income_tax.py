@@ -216,7 +216,7 @@ def without_unpaid_payroll_giving(simulation, period, inputs):
     )
     if "payroll_giving" in inputs or not set(sources) <= set(inputs):
         return inputs
-    donations = simulation.populations["person"]("payroll_giving", period)
+    donations = simulation.populations["person"]("payroll_giving_deduction", period)
     if not donations.any():
         return inputs
     unpaid = np.logical_and.reduce([inputs[source] == 0 for source in sources])

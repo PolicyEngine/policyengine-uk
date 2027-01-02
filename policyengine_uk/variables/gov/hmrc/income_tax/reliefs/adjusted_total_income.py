@@ -71,5 +71,7 @@ class adjusted_total_income(Variable):
         # net taxable employment income is nil (ITEPA ss. 11(2), 329(3)).
         return max_(
             0,
-            total_income + person("payroll_giving", period) - not_yet_deducted,
+            total_income
+            + person("payroll_giving_deduction", period)
+            - not_yet_deducted,
         )
