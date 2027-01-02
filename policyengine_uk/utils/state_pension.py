@@ -7,7 +7,12 @@ from policyengine_core.periods import period as period_
 
 from policyengine_uk.utils.input_omissions import _record_omissions
 from policyengine_uk.model_api import WEEKS_IN_YEAR
+from policyengine_uk.utils.dates import yyyymmdd_to_grid_months
 from policyengine_uk.utils.household_subset import WHOLE_POPULATION
+from policyengine_uk.utils.state_pension_age import (
+    age_attaining_pensionable_age,
+    months_since_attaining,
+)
 from policyengine_uk.utils.supplied_inputs import (
     _visible_branch_names,
     is_supplied_input,
@@ -68,6 +73,8 @@ SPLIT_CACHE_INPUTS = frozenset(
 BASIC, NEW, ADDITIONAL = range(len(COMPONENTS))
 FLOAT32 = np.finfo(np.float32)
 FIRST_SEPTEMBER_CPI_YEAR = 2010
+# The timetable starts on 19 July 1995. Annual inputs start on 1 January.
+FIRST_TIMETABLE_YEAR = 1996
 # The flat-rate leaf under gov.dwp.state_pension for each paid type, in the
 # order of the flat components (BASIC, NEW).
 RATE_LEAVES = (("BASIC", "basic_state_pension"), ("NEW", "new_state_pension"))
@@ -319,6 +326,43 @@ def _birth_date_given(person, when):
     return rows & (person("date_of_birth", when) > 0) if rows.any() else rows
 
 
+def pension_cohort_months(person, period, parameters):
+    """Date the scheme boundary without changing age or entitlement."""
+    months = person("months_since_state_pension_age", period)
+    if state_pension_data_year(person) is not None:
+        return months
+    years = observation_years(person, period)
+    earlier = years < period.start.year
+    if not earlier.any():
+        return months
+    use = earlier & ~_birth_date_given(person, period)
+    result = months.copy()
+    for year in np.unique(years[use]):
+        when = period_(int(year))
+        rows = use & (years == year) & (person("state_pension_reported", when) > 0)
+        if year < FIRST_TIMETABLE_YEAR:
+            # Already drawing a pension long before the new scheme began.
+            result[rows] = 12 * (period.start.year - year)
+            continue
+        rows &= _birth_date_given(person, when)
+        if not rows.any():
+            continue
+        birth = person("date_of_birth", when)
+        age = period.start.year - birth // 10000 - (birth % 10000 > 1006)
+        entered = supplied_rows(person, "age", period)
+        entered &= split_amount_rows(person, "age", period, entered)
+        rows &= ~entered | (age == np.floor(person("age", period)))
+        if not rows.any():
+            continue
+        dates = birth[rows]
+        instants = yyyymmdd_to_grid_months(dates)
+        timetable = parameters(period).gov.dwp.state_pension.age
+        male = person("is_male", period)[rows] & (dates < timetable.male.born_before)
+        attained = age_attaining_pensionable_age(timetable, instants, dates, male)
+        result[rows] = months_since_attaining(instants, period.start.year, attained)
+    return result
+
+
 def _report_age_given(person, period, when):
     """Keep an age carried into the report unless something later dates it:
     an age for the calculation year, or a birth date for the report's own."""
@@ -342,6 +386,8 @@ def report_age_and_basic_status(person, period, year):
     """Keep explicit report ages. Otherwise date the calculation-year cohort."""
 
     def basic(at):
+        if at.start.year < FIRST_TIMETABLE_YEAR:
+            return np.ones(person.count, dtype=bool)
         kind = person("state_pension_type", at)
         return kind == kind.possible_values.BASIC
 
@@ -412,9 +458,13 @@ def _report(person, period, type_year=None, *, applies=None, data_year=None) -> 
     reported = person("state_pension_reported_excluding_age_addition", when)
     if applies is not None:
         reported = np.where(applies, reported, np.zeros_like(reported))
-    pension_type = person(
-        "state_pension_type", period if type_year is None else type_year
-    )
+    if type_year is not None and type_year < FIRST_TIMETABLE_YEAR:
+        pension_type = person("state_pension_type", period).copy()
+        pension_type[:] = pension_type.possible_values.BASIC.index
+    else:
+        pension_type = person(
+            "state_pension_type", period if type_year is None else type_year
+        )
     # A tiny report can underflow; the checks of a supplied split come later
     # and must not be pre-empted by NumPy's error settings.
     with np.errstate(all="ignore"):
@@ -915,7 +965,13 @@ def _split_cohort(person, period, when, current):
     """Use the same birth cohort as the age addition for undated reports."""
     if when == period or state_pension_data_year(person) is not None:
         return person("state_pension_type", when), person("is_SP_age", when)
+    if when.start.year < FIRST_TIMETABLE_YEAR:
+        kind = current.copy()
+        kind[:] = current.possible_values.BASIC.index
+        return kind, np.ones(person.count, dtype=bool)
     given = _report_age_given(person, period, when)
+    # A precise current date also identifies the cohort at observation.
+    given &= ~_birth_date_given(person, period)
     if given.all():
         return person("state_pension_type", when), person("is_SP_age", when)
 

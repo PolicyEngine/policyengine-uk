@@ -45,7 +45,9 @@ class state_pension_reported_excluding_age_addition(Variable):
         included = np.zeros(person.count)
         for year in np.unique(years):
             when = period if year == period.start.year else int(year)
-            p = current_law_state_pension().age_addition(when)
+            # The fixed addition's series starts in July 1992.
+            addition = current_law_state_pension().age_addition
+            p = addition("1992-07-01" if year < 1993 else when)
             if year == period.start.year:
                 receives = over_age_on_basic_state_pension(person, when, p.age)
             else:
