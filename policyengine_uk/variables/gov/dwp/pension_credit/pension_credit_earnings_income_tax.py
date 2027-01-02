@@ -1,11 +1,11 @@
 import copy
 
 from policyengine_uk.model_api import *
-from policyengine_uk.utils.household_subset import household_subset
+from policyengine_uk.utils.household_subset import SHARED_CALCULATIONS, household_subset
 from policyengine_uk.utils.income_tax import supplied_tax_input
 from policyengine_uk.utils.legacy_means_test_tax import TAXED_BUT_NOT_COUNTED_BENEFITS
 from policyengine_uk.utils.pension_credit import employed_earnings_sources
-from policyengine_uk.utils.shared_calculations import shared_calculation
+from policyengine_uk.utils.shared_calculations import _key, shared_calculation
 
 DECISION = (
     "PolicyEngine does not model PAYE codes, so which part of a person's "
@@ -121,18 +121,22 @@ def limit_uncounted_benefit_tax(person, period, added):
     return where(household.sum(added) > household.sum(actual), actual, added)
 
 
-def calculated_income_tax(person, period, inputs):
-    """Price a changed tax base without inheriting a fixed liability.
+def calculated_income_tax(
+    person, period, inputs, output=PRE_CHARGE_TAX, recalculate=()
+):
+    """Price a changed tax base without inheriting a fixed liability, or a
+    fixed value of the variables in ``recalculate``.
 
     The benefits that the legacy tests don't count add no more than they add to
-    the actual tax.
+    the actual tax. An ``output`` other than the tax comes without that limit.
     """
+    recalculate = (PRE_CHARGE_TAX, *recalculate)
     tax = person_variable_with_inputs(
-        person.simulation, period, inputs, PRE_CHARGE_TAX, recalculate=(PRE_CHARGE_TAX,)
+        person.simulation, period, inputs, output, recalculate=recalculate
     )
-    if not inputs:
+    if output != PRE_CHARGE_TAX or not inputs:
         return tax
-    return adjusted_assessment(person, period, inputs, tax)
+    return adjusted_assessment(person, period, inputs, tax, recalculate)
 
 
 def adjusted_assessment(person, period, inputs, tax, recalculate=(PRE_CHARGE_TAX,)):
@@ -223,7 +227,9 @@ def without_unpaid_payroll_giving(simulation, period, inputs):
     return {**inputs, "payroll_giving": where(unpaid, 0, donations)}
 
 
-def person_variable_with_inputs(simulation, period, inputs, output, *, recalculate=()):
+def person_variable_with_inputs(
+    simulation, period, inputs, output, *, recalculate=(), only_if_priced=False
+):
     """Evaluate a person variable or function on a branch with replaced inputs.
 
     Inputs that remove all of a person's employed earnings also remove their
@@ -261,6 +267,17 @@ def person_variable_with_inputs(simulation, period, inputs, output, *, recalcula
     if PRE_CHARGE_TAX in recalculate:
         recalculate = (*recalculate, NO_WAGES, NO_EARNINGS)
         keep_choices = ("uses_property_allowance",)
+    if only_if_priced:
+        # Use exactly the same replacements and choices as shared_calculation.
+        # A name now in use would make it build a fresh branch.
+        key = _key(simulation, period, inputs, recalculate, keep_choices)
+        existing = getattr(simulation, SHARED_CALCULATIONS, {}).get(key)
+        if (
+            existing is None
+            or existing.branch_name in simulation.branches
+            or existing.get_array(PRE_CHARGE_TAX, period) is None
+        ):
+            return None
     with shared_calculation(
         simulation, period, inputs, recalculate, keep_choices
     ) as branch:

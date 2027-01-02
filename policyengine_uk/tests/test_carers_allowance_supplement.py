@@ -395,8 +395,10 @@ def test_signed_tax_is_independent_of_an_unrelated_carer(country, age):
             assert sim.calculate("housing_benefit", 2025)[0] == pytest.approx(
                 6_932.48, abs=0.01
             )
+            # A refund leaves no tax payable to disregard, so the income is the
+            # £14,990 of Housing Benefit: £1,500 - 20% x (£14,990 - £11,809.20).
             assert sim.calculate("council_tax_reduction", 2025)[0] == pytest.approx(
-                961.04, abs=0.01
+                863.84, abs=0.01
             )
 
 

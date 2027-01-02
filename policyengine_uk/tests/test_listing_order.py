@@ -45,6 +45,9 @@ ON_PURPOSE = {
     "child_benefit_child_index",
     "child_benefit_respective_amount",
     "child_index",
+    # One of two equal spouses gives up part of the Personal Allowance, and the
+    # tax on that spouse's pension follows. The couple's total is checked below.
+    "council_tax_reduction_income_tax_on_other_counted_income",
     "ctc_child_limit_position",
     "is_CTC_child_element_included",
     "is_CTC_child_limit_exception",
@@ -406,3 +409,36 @@ def test_order_changes_nothing_where_ages_are_equal(year):
 def test_every_exception_is_a_variable():
     named = ON_PURPOSE | TOO_SLOW | KNOWN_FAILURES | KNOWN_FAILURES_AT_EQUAL_AGES
     assert named | POSITIONS <= set(system.variables)
+
+
+def test_equal_spouses_pay_the_same_tax_together_in_either_order():
+    """Each spouse has £70,000 of pay, a £12,000 pension and £5,000 of dividends.
+    Both pay tax at the higher rate, so neither can take a transferred allowance
+    (ITA 2007 s 55B) and both keep £12,570. It covers the pension, so no tax
+    falls on it. Without the pay one of them could elect, and the sum for the
+    pension must not assume that, whichever spouse is listed first."""
+    spouse = {
+        "age": 73,
+        "is_claimant_or_partner": True,
+        "employment_income_before_lsr": 70_000.0,
+        "dividend_income": 5_000.0,
+        "state_pension_reported": 12_000.0,
+    }
+    for order in (("first", "second"), ("second", "first")):
+        members = list(order)
+        tables = {
+            "person": {name: dict(spouse) for name in members},
+            "benunit": {"couple": {"members": members, "is_married": True}},
+            "household": {
+                "home": {
+                    "members": members,
+                    "region": "SOUTH_EAST",
+                    "council_tax": 2_500.0,
+                }
+            },
+        }
+        sim = simulate(tables, 2026)
+        tax = sim.calculate(
+            "council_tax_reduction_income_tax_on_other_counted_income", 2026
+        )
+        assert float(tax.sum()) == pytest.approx(0, abs=0.01)
