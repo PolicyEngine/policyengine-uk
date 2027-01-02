@@ -1,7 +1,14 @@
 from policyengine_uk.model_api import *
 from policyengine_uk.utils.category_d_state_pension import assessed_category_d_mode
 from policyengine_uk.utils.parameters import uk_fiscal_year_period
-from policyengine_uk.utils.state_pension import COMPONENTS, declared_increase
+from policyengine_uk.utils.state_pension import (
+    COMPONENTS,
+    _uprating,
+    declared_increase,
+    deferral_years,
+    observation_years,
+    pension_in_year,
+)
 
 
 class state_pension_deferral_increase(Variable):
@@ -43,6 +50,40 @@ class state_pension_deferral_increase(Variable):
         new_weeks_per_percent = deferral.new_weeks_per_percent(start) or np.inf
         basic_weeks_per_percent = deferral.basic_weeks_per_percent(start) or np.inf
         annual = add(person, period, COMPONENTS)
+        years = deferral_years(person, period)
+        carried = (weeks > 0) & (years < period.start.year)
+        prices = np.ones(person.count)
+        if np.any(carried):
+            # The report net of the fixed addition is the sum of the
+            # components at claim, even with only a calculation-year age.
+            net = person("state_pension_reported_excluding_age_addition", period)
+            annual = where(carried, net, annual)
+            observed = observation_years(person, period)
+            # An earlier claim uses the new pension's first rate, as its report
+            # does, where the pension that the model gives is a new one.
+            first_new_rate = deferral.new_weeks_per_percent("2016-04-06")
+            for year in np.unique(years[carried]):
+                rows = carried & (years == year)
+                # Weeks entered after the report belong to that year's pension.
+                later = rows & (observed < year)
+                if np.any(later):
+                    annual = where(
+                        later,
+                        pension_in_year(person, period, parameters, int(year)),
+                        annual,
+                    )
+                claim = str(uk_fiscal_year_period(int(year)).start)
+                new_weeks_per_percent = where(
+                    rows,
+                    deferral.new_weeks_per_percent(claim) or first_new_rate or np.inf,
+                    new_weeks_per_percent,
+                )
+                basic_weeks_per_percent = where(
+                    rows,
+                    deferral.basic_weeks_per_percent(claim) or np.inf,
+                    basic_weeks_per_percent,
+                )
+                prices[rows] = _uprating(parameters, period, int(year))
         pence = np.rint(max_(annual, 0).astype(float) * 100 / WEEKS_IN_YEAR)
 
         # New pension: test the unrounded percentage before rounding the award.
@@ -61,6 +102,13 @@ class state_pension_deferral_increase(Variable):
             [pension_type == types.NEW, pension_type == types.BASIC],
             [new, basic],
             default=0,
+        )
+        # The new pension rounds the weekly award. Schedule 5 has already
+        # rounded each basic increment, so apply prices to their sum.
+        weekly = where(
+            pension_type == types.NEW,
+            np.floor(weekly * prices + 0.5),
+            weekly * prices,
         )
         calculated = where(
             assessed_category_d_mode(person, period), 0, weekly * WEEKS_IN_YEAR / 100

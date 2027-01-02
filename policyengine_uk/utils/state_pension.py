@@ -7,13 +7,25 @@ from policyengine_core.periods import period as period_
 
 from policyengine_uk.utils.input_omissions import _record_omissions
 from policyengine_uk.model_api import WEEKS_IN_YEAR
+from policyengine_uk.utils.dates import (
+    birth_instant_from_age,
+    grid_months_to_yyyymmdd,
+    yyyymmdd_to_grid_months,
+)
 from policyengine_uk.utils.household_subset import WHOLE_POPULATION
+from policyengine_uk.utils.state_pension_age import (
+    age_attaining_pensionable_age,
+    months_since_attaining,
+)
 from policyengine_uk.utils.supplied_inputs import (
     _visible_branch_names,
+    is_supplied_input,
     reads_nonderived_value,
     redefines,
     stored_as_input,
     supplied_input,
+    supplied_input_periods,
+    supplied_rows,
 )
 from policyengine_uk.utils.unrelated_inputs import people_not_given
 from policyengine_uk.variables.gov.dwp.state_pension_age_addition import (
@@ -65,6 +77,8 @@ SPLIT_CACHE_INPUTS = frozenset(
 BASIC, NEW, ADDITIONAL = range(len(COMPONENTS))
 FLOAT32 = np.finfo(np.float32)
 FIRST_SEPTEMBER_CPI_YEAR = 2010
+# The timetable starts on 19 July 1995. Annual inputs start on 1 January.
+FIRST_TIMETABLE_YEAR = 1996
 # The flat-rate leaf under gov.dwp.state_pension for each paid type, in the
 # order of the flat components (BASIC, NEW).
 RATE_LEAVES = (("BASIC", "basic_state_pension"), ("NEW", "new_state_pension"))
@@ -83,6 +97,14 @@ def current_law_state_pension():
     return processed_parameters().gov.dwp.state_pension
 
 
+def _report_rate(rates, leaf, year):
+    """Use the first published rate for observations before a series starts."""
+    first = 2016 if leaf == "new_state_pension" else 2002
+    if isinstance(year, int) and year < first:
+        year = first
+    return getattr(rates, leaf).amount(year)
+
+
 def rate_by_type(pension_type, rates, year):
     """Each person's full weekly rate for their type in a year; zero for NONE.
 
@@ -93,7 +115,7 @@ def rate_by_type(pension_type, rates, year):
     for kind, leaf in RATE_LEAVES:
         has_type = pension_type == pension_type.possible_values[kind]
         if has_type.any():
-            rate = np.where(has_type, getattr(rates, leaf).amount(year), rate)
+            rate = np.where(has_type, _report_rate(rates, leaf, year), rate)
     return rate
 
 
@@ -145,6 +167,8 @@ def record_split_omissions(person, situation, builder, *, extra_names=()):
     for name in (
         FLAT_SHARE,
         ADDON_WEEKLY_BASE,
+        "state_pension_reported",
+        "age",
         *SEPTEMBER_INPUTS,
         "maintenance_loan_sponsor_income",
         "council_tax_reduction_liable_person",
@@ -283,15 +307,225 @@ class _Report(NamedTuple):
     pension_type: np.ndarray  # in the period
 
 
-def _report(person, period, type_year=None, *, applies=None) -> _Report:
+def observation_years(person, period):
+    """Latest annual entry per person, including a directly supplied zero."""
+    dataset_year = state_pension_data_year(person)
+    if dataset_year is not None:
+        return np.full(person.count, dataset_year)
+    years = np.full(person.count, period.start.year)
+    name = "state_pension_reported"
+    # Split decisions cover the whole population. A formula replayed for
+    # one household must still use every other person's own report year.
+    for when in supplied_input_periods(person, name, all_households=True):
+        if when.start.year <= period.start.year and when == period_(when.start.year):
+            rows = supplied_rows(person, name, when)
+            rows = rows & split_amount_rows(person, name, when, rows)
+            years[rows] = when.start.year
+    return years
+
+
+def _birth_date_given(person, when):
+    """The people with a date of birth entered for ``when``, row by row."""
+    rows = supplied_rows(person, "date_of_birth", when)
+    return rows & (person("date_of_birth", when) > 0) if rows.any() else rows
+
+
+def _exact_age_given(person, when):
+    """The people whose age for ``when`` is entered more exactly than in whole
+    years: as a fraction, or with the months since their birthday."""
+    age, months = person("age", when), "months_since_last_birthday"
+    exact = supplied_rows(person, "age", when) & (age != np.floor(age))
+    exact &= split_amount_rows(person, "age", when, exact)
+    rows = supplied_rows(person, months, when)
+    return exact | (rows & split_amount_rows(person, months, when, rows))
+
+
+def _births(person, when):
+    """Each person's instant and day of birth, from their own entries for
+    ``when`` alone. Nobody else's date or age is validated."""
+    instants = birth_instant_from_age(
+        when.start.year, person("age", when), person("months_since_last_birthday", when)
+    )
+    given = _birth_date_given(person, when)
+    if given.any():
+        dates = np.where(given, person("date_of_birth", when), 19700106)
+        instants = np.where(given, yyyymmdd_to_grid_months(dates), instants)
+    return instants, grid_months_to_yyyymmdd(instants)
+
+
+def _months_since_pension_age(person, period, timetable, instants, dates, rows):
+    """State Pension age status in ``period`` of the people born at ``instants``."""
+    male = person("is_male", period)[rows] & (dates < timetable.male.born_before)
+    attained = age_attaining_pensionable_age(timetable, instants, dates, male)
+    return months_since_attaining(instants, period.start.year, attained)
+
+
+def pension_cohort_months(person, period, parameters):
+    """Date the scheme boundary without changing age or entitlement."""
+    months = person("months_since_state_pension_age", period)
+    if state_pension_data_year(person) is not None:
+        return months
+    years = observation_years(person, period)
+    earlier = years < period.start.year
+    if not earlier.any():
+        return months
+    use = earlier & ~_birth_date_given(person, period)
+    result = months.copy()
+    for year in np.unique(years[use]):
+        when = period_(int(year))
+        rows = use & (years == year) & (person("state_pension_reported", when) > 0)
+        if year < FIRST_TIMETABLE_YEAR:
+            # Already drawing a pension long before the new scheme began.
+            result[rows] = 12 * (period.start.year - year)
+            continue
+        rows &= _birth_date_given(person, when) | (
+            _exact_age_given(person, when) & ~_exact_age_given(person, period)
+        )
+        if not rows.any():
+            continue
+        instants, birth = _births(person, when)
+        age = period.start.year - birth // 10000 - (birth % 10000 > 1006)
+        entered = supplied_rows(person, "age", period)
+        entered &= split_amount_rows(person, "age", period, entered)
+        rows &= ~entered | (age == np.floor(person("age", period)))
+        if not rows.any():
+            continue
+        timetable = parameters(period).gov.dwp.state_pension.age
+        result[rows] = _months_since_pension_age(
+            person, period, timetable, instants[rows], birth[rows], rows
+        )
+    return result
+
+
+def _report_age_given(person, period, when):
+    """Keep an age carried into the report unless something later dates it:
+    an age for the calculation year, or a birth date for the report's own."""
+
+    def entered(at):
+        rows = supplied_rows(person, "age", at)
+        return rows & split_amount_rows(person, "age", at, rows)
+
+    given = entered(when)
+    if not given.all():
+        undated = ~given & ~entered(period) & ~_birth_date_given(person, when)
+        if undated.any():
+            holder = person.get_holder("age")
+            for earlier in holder.get_input_periods(person.simulation.branch_name):
+                if earlier.start < when.start:
+                    given |= undated & entered(earlier)
+    return given
+
+
+def _birth_conflicts(person, when):
+    """The people whose birth date for ``when`` belongs to another age."""
+    birth = person("date_of_birth", when)
+    dated = when.start.year - birth // 10000 - (birth % 10000 > 1006)
+    return (birth > 0) & (dated != np.floor(person("age", when)))
+
+
+def _worked_out_birth_conflicts(person, when):
+    """Whether somebody's birth date for ``when`` belongs to another age.
+
+    Building a simulation from a situation works out a birth date for everybody
+    once one is entered for any year. Somebody without an age for that year then
+    gets the date of the default age, before an earlier age is carried into the
+    year. A rebuilt simulation keeps that date, and the pension type would stop
+    everybody's calculation over it. An entered date is still checked.
+    """
+    conflict = _birth_conflicts(person, when)
+    return conflict.any() and np.any(conflict & ~_birth_date_given(person, when))
+
+
+def report_age_and_basic_status(person, period, year):
+    """Keep explicit report ages. Otherwise date the calculation-year cohort."""
+
+    when = period_(year)
+    age = person("age", when)
+    given = _report_age_given(person, period, when)
+
+    def basic_at_report():
+        if year < FIRST_TIMETABLE_YEAR:
+            return np.ones(person.count, dtype=bool)
+        at = period if _worked_out_birth_conflicts(person, when) else when
+        kind = person("state_pension_type", at)
+        return kind == kind.possible_values.BASIC
+
+    if np.all(given):
+        return age, basic_at_report()
+
+    # Asking for the earlier pension type can validate a supplied birth
+    # date against a default age of 40. Use the current cohort instead.
+    birth = person("date_of_birth", period)
+    current = person("age", period)
+    if is_supplied_input(person, "date_of_birth", period, birth):
+        dated = period.start.year - birth // 10000 - (birth % 10000 > 1006)
+        current = np.where(birth > 0, dated, current)
+    inferred = current - (period.start.year - year)
+    # Ask person by person. One answer for everybody would be no for a home
+    # without a birth date, and send another home's date to the validator.
+    born = _birth_date_given(person, when)
+    if born.any():
+        birth = person("date_of_birth", when)
+        inferred = np.where(
+            born, year - birth // 10000 - (birth % 10000 > 1006), inferred
+        )
+    kind = person("state_pension_type", period)
+    on_basic = kind == kind.possible_values.BASIC
+    if given.any() and not np.any(~given & born):
+        on_basic = np.where(given, basic_at_report(), on_basic)
+    return np.where(given, age, inferred), on_basic
+
+
+def observed_report(person, period, years):
+    """Recover reports on rows filled with zero for another person's entry."""
+    result = person("state_pension_reported", period)
+    for year in np.unique(years):
+        if year != period.start.year:
+            result = np.where(
+                years == year, person("state_pension_reported", int(year)), result
+            )
+    return result
+
+
+def _by_observation(person, period, calculate, applies=None):
+    """Run the scalar-year calculation once for each distinct observation."""
+    years = observation_years(person, period)
+    unique = np.unique(years)
+    if len(unique) == 1:
+        return calculate(int(unique[0]), applies)
+    result = None
+    for year in unique:
+        rows = years == year
+        values = calculate(int(year), rows if applies is None else rows & applies)
+        result = values if result is None else np.where(rows, values, result)
+    return result
+
+
+def _report(person, period, type_year=None, *, applies=None, data_year=None) -> _Report:
     """The data-year report, read as zero on rows ``applies`` leaves out."""
-    data_year = state_pension_data_year(person, period)
-    reported = person("state_pension_reported_excluding_age_addition", data_year)
+    if data_year is None:
+        data_year = state_pension_data_year(person) or period.start.year
+    # In a household the current net report includes any later declaration
+    # or reset, while keeping the age addition at observation.
+    # A shifted annual calculation still reads the January annual input.
+    # Only the uprating and entitlement use the shifted period.
+    when = (
+        data_year if state_pension_data_year(person) is not None else period.start.year
+    )
+    reported = person("state_pension_reported_excluding_age_addition", when)
     if applies is not None:
         reported = np.where(applies, reported, np.zeros_like(reported))
-    pension_type = person(
-        "state_pension_type", period if type_year is None else type_year
-    )
+    if type_year is not None and type_year < FIRST_TIMETABLE_YEAR:
+        pension_type = person("state_pension_type", period).copy()
+        pension_type[:] = pension_type.possible_values.BASIC.index
+    elif type_year is not None and state_pension_data_year(person) is None:
+        pension_type, _ = _split_cohort(
+            person, period, period_(type_year), person("state_pension_type", period)
+        )
+    else:
+        pension_type = person(
+            "state_pension_type", period if type_year is None else type_year
+        )
     # A tiny report can underflow; the checks of a supplied split come later
     # and must not be pre-empted by NumPy's error settings.
     with np.errstate(all="ignore"):
@@ -320,7 +554,42 @@ def _uprating(parameters, period, data_year):
     if period == period_(data_year):
         return 1.0
     september_cpi = parameters.gov.economic_assumptions.indices.september_cpi_uprating
-    return september_cpi(period) / september_cpi(data_year)
+    if period.start.year < FIRST_SEPTEMBER_CPI_YEAR:
+        return 1.0
+    base_year = max(data_year, FIRST_SEPTEMBER_CPI_YEAR)
+    return september_cpi(period) / september_cpi(base_year)
+
+
+def deferral_years(person, period):
+    """The year of the claim: the report's, or that of a later weeks entry."""
+    current = period.start.year
+    if state_pension_data_year(person) is not None:
+        return np.full(person.count, current)
+    years = observation_years(person, period)
+    name = "state_pension_weeks_deferred"
+    holder = person.get_holder(name)
+    for when in holder.get_input_periods(person.simulation.branch_name):
+        if when.start.year <= current:
+            missing = people_not_given(person.simulation, name, when)
+            later = years < when.start.year
+            rows = later if missing is None else later & ~missing
+            years[rows] = when.start.year
+    return years
+
+
+def pension_in_year(person, period, parameters, year):
+    """The annual pension before an increase in an earlier year: take the
+    rises since then off each component."""
+    rates = parameters.gov.dwp.state_pension
+    total = person("additional_state_pension", period) / _uprating(
+        parameters, period, year
+    )
+    for component, (_, leaf) in zip(COMPONENTS, RATE_LEAVES):
+        amount = person(component, period)
+        if np.any(amount):
+            now = getattr(rates, leaf).amount(period)
+            total = total + amount * (_report_rate(rates, leaf, year) / now)
+    return total
 
 
 def declared_increase(person, period, parameters):
@@ -351,22 +620,33 @@ def declared_increase(person, period, parameters):
             entry = person(name, year)
             new = (entered < 0) & (entry >= 0)
             if new.any():
-                report = np.maximum(person(report_name, year), 0)
+                report = person(report_name, year)
+                if state_pension_data_year(person) is None:
+                    report = observed_report(
+                        person, year, observation_years(person, year)
+                    )
+                report = np.maximum(report, 0)
                 entered = np.where(new, np.minimum(entry, report), entered)
                 entry_year = np.where(new, year.start.year, entry_year)
         if first or np.all(entered >= 0):
             break
         year = year.last_year
 
-    observed = period
-    while observed.start.year > FIRST_SEPTEMBER_CPI_YEAR and not stored_as_input(
-        person, report_name, observed
-    ):
-        observed = observed.last_year
-    report_year = np.maximum(entry_year, observed.start.year)
+    if state_pension_data_year(person) is None:
+        years = observation_years(person, period)
+        report = observed_report(person, period, years)
+        report_year = np.maximum(entry_year, years)
+    else:
+        observed = period
+        while observed.start.year > FIRST_SEPTEMBER_CPI_YEAR and not stored_as_input(
+            person, report_name, observed
+        ):
+            observed = observed.last_year
+        report_year = np.maximum(entry_year, observed.start.year)
+        report = person(report_name, period)
 
     in_report, paid = entered.copy(), entered.copy()
-    report = np.maximum(person(report_name, period), 0)
+    report = np.maximum(report, 0)
     for start, end in set(zip(entry_year.tolist(), report_year.tolist())):
         rows = (entered >= 0) & (entry_year == start) & (report_year == end)
         until_report = _uprating(parameters, period_(end), start)
@@ -401,7 +681,7 @@ def _cap_component(person, period, parameters, report, component):
     if not has_type.any():
         return np.zeros(len(weekly))
     share = _cap_share(
-        weekly, getattr(current_law_state_pension(), leaf).amount(data_year)
+        weekly, _report_rate(current_law_state_pension(), leaf, data_year)
     )
     rate = getattr(parameters.gov.dwp.state_pension, leaf).amount(period)
     return np.where(has_type, share * rate, 0) * WEEKS_IN_YEAR
@@ -409,32 +689,55 @@ def _cap_component(person, period, parameters, report, component):
 
 def state_pension_cap_components(person, period, parameters):
     """basic, new and additional State Pension under the cap split."""
-    report = _report(person, period)
-    return tuple(
-        np.asarray(
-            _cap_component(person, period, parameters, report, component),
+
+    def calculate(year, rows):
+        report = _report(person, period, applies=rows, data_year=year)
+        return np.asarray(
+            [
+                _cap_component(person, period, parameters, report, component)
+                for component in range(len(COMPONENTS))
+            ],
             dtype=np.float32,
         )
-        for component in range(len(COMPONENTS))
-    )
+
+    return tuple(_by_observation(person, period, calculate))
 
 
-def data_year_cap_split(person, period) -> Tuple[np.ndarray, np.ndarray]:
+def data_year_cap_split(person, period, year=None) -> Tuple[np.ndarray, np.ndarray]:
     """The cap split of the data-year report for the data-year type.
 
     The share of the legislated full rate that the weekly report covers,
     capped at one, and the weekly amount above that rate: the defaults of
     the split inputs.
     """
+    if year is None:
+        year = state_pension_data_year(person) or period.start.year
+    if state_pension_data_year(person) is None:
+        # A direct read in the report year can have a date but no age.
+        # Supply its October age only to the split calculation, leaving
+        # entitlement and the caller's inputs untouched.
+        dated = _birth_date_given(person, period)
+        if dated.any():
+            missing = dated & ~_report_age_given(person, period, period)
+            if missing.any():
+                birth = person("date_of_birth", period)
+                age = period.start.year - birth // 10000 - (birth % 10000 > 1006)
+                dated_sim = person.simulation.clone(clone_tax_benefit_system=False)
+                # Keep nested enum reads inside the calling formula's trace.
+                dated_sim.tracer = person.simulation.tracer
+                dated_sim.set_input(
+                    "age", period, np.where(missing, age, person("age", period))
+                )
+                person = dated_sim.persons
     data_year, _, weekly, pension_type = _report(
-        person, period, type_year=state_pension_data_year(person, period)
+        person, period, type_year=year, data_year=year
     )
     rates = current_law_state_pension()
     share = np.zeros(len(weekly))
     for kind, leaf in RATE_LEAVES:
         has_type = pension_type == pension_type.possible_values[kind]
         if has_type.any():
-            rate = getattr(rates, leaf).amount(data_year)
+            rate = _report_rate(rates, leaf, data_year)
             share = np.where(has_type, _cap_share(weekly, rate), share)
     cap = rate_by_type(pension_type, rates, data_year)
     return share, np.maximum(weekly - cap, 0)
@@ -442,13 +745,16 @@ def data_year_cap_split(person, period) -> Tuple[np.ndarray, np.ndarray]:
 
 def state_pension_split_input(person, period, name):
     """Preserve direct reads of projected inputs without copying their stores."""
-    data_year = state_pension_data_year(person, period)
-    if period.start.year > data_year:
-        supplied = supplied_split_input(person, name, period_(data_year))
-        if supplied is not None:
-            return supplied
-    share, addon = data_year_cap_split(person, period)
-    return share if name == FLAT_SHARE else addon
+
+    def calculate(year, rows):
+        if period.start.year > year:
+            supplied = supplied_split_input(person, name, period_(year))
+            if supplied is not None:
+                return supplied
+        share, addon = data_year_cap_split(person, period, year)
+        return share if name == FLAT_SHARE else addon
+
+    return _by_observation(person, period, calculate)
 
 
 def _rounding_tolerance(amount):
@@ -678,14 +984,15 @@ def _restrict_split_decision(decision, positions):
     return uses.size, np.packbits(uses).tobytes()
 
 
-def _record_split_decision(simulation, period, decision) -> None:
+def _record_split_decision(simulation, period, decision, data_year=None) -> None:
     """Compare with the decisions inherited alongside this branch's cache."""
     ids = simulation.populations["person"].ids
     people = ids if isinstance(ids, np.ndarray) else np.fromiter(ids, dtype=object)
     by_population = getattr(simulation, "_state_pension_split_decisions", {})
     # Core's holder stores by the serialized period, including when different
     # start days can read the same stored annual entry.
-    key = str(period)
+    # Each observation group makes its own decision for the same payment year.
+    key = (str(period), data_year)
     current = (simulation.branch_name, key)
     visible = [(name, key) for name in _visible_branch_names(simulation)]
     slot = len(by_population)
@@ -732,14 +1039,148 @@ def _record_split_decision(simulation, period, decision) -> None:
         }
 
 
-def _split_in_use(person, period, *, applies=None):
+def _split_cohort(person, period, when, current):
+    """Use the same birth cohort as the age addition for undated reports."""
+    if when == period or state_pension_data_year(person) is not None:
+        return person("state_pension_type", when), person("is_SP_age", when)
+    if when.start.year < FIRST_TIMETABLE_YEAR:
+        kind = current.copy()
+        kind[:] = current.possible_values.BASIC.index
+        return kind, np.ones(person.count, dtype=bool)
+    given = _report_age_given(person, period, when)
+    # A precise current date also identifies the cohort at observation.
+    given &= ~_birth_date_given(person, period)
+
+    # Reaching pension age before the new scheme is a property of the
+    # cohort. Move the attainment test back by the elapsed months.
+    elapsed = 12 * (period.start.year - when.start.year)
+    months = person("months_since_state_pension_age", period) - elapsed
+    kind = current.copy()
+    if given.any():
+        dated = _birth_date_given(person, when)
+        if np.any(_birth_conflicts(person, when) & ~(given & dated)):
+            # The date of somebody without an age would stop the calculation.
+            # Read only what each person entered. The report was made under
+            # the actual timetable.
+            timetable = current_law_state_pension()(when).age
+            own = _months_since_pension_age(
+                person, when, timetable, *_births(person, when), slice(None)
+            )
+        else:
+            own = person("months_since_state_pension_age", when)
+            at_report = person("state_pension_type", when)
+            known = given & (at_report != at_report.possible_values.NONE)
+            kind[known] = at_report[known]
+        months = np.where(given, own, months)
+    # A pension can begin after October, until the tax year ends. The default
+    # of six months since the birthday puts a whole age exactly on 6 April.
+    eligible = months >= -6
+    kind[~eligible] = current.possible_values.NONE.index
+    return kind, eligible
+
+
+def _ambiguous_scheme(person, period, when):
+    """Whole October ages straddling 6 April 1951 (men) or 1953 (women)."""
+    # Pensions Act 2014 s.1(2) and Pensions Act 1995 Sch 4. The default
+    # six months since the birthday puts both cohorts exactly on 6 April.
+    boundary = np.where(person("is_male", period), 1951, 1953)
+    possible = np.zeros(person.count, dtype=bool)
+    excluded = np.zeros(person.count, dtype=bool)
+    for at in {period, when}:
+        age = person("age", at)
+        entered = supplied_rows(person, "age", at)
+        entered &= split_amount_rows(person, "age", at, entered)
+        possible |= entered
+        excluded |= entered & (age != at.start.year - boundary)
+        months = "months_since_last_birthday"
+        supplied = supplied_rows(person, months, at)
+        excluded |= supplied & split_amount_rows(person, months, at, supplied)
+    for at in person.get_holder("date_of_birth").get_input_periods(
+        person.simulation.branch_name
+    ):
+        # A date before 6 April agrees with a basic pension, whichever year it
+        # is entered for. Only a later one rules that pension out.
+        new = person("date_of_birth", at) >= boundary * 10000 + 406
+        excluded |= _birth_date_given(person, at) & new
+    return possible & ~excluded
+
+
+def basic_split_at_boundary(person, period, parameters):
+    """Let a complete, reconciled split resolve an otherwise ambiguous age."""
+    basic = np.zeros(person.count, dtype=bool)
+    if state_pension_data_year(person) is not None:
+        return basic
+    years = observation_years(person, period)
+    for year in np.unique(years[years >= 2016]):
+        when = period_(int(year))
+        fitted = supplied_split_input(person, SPLIT_TYPE, when)
+        if fitted is None:
+            continue
+        rows = (years == year) & (fitted == fitted.possible_values.BASIC)
+        share = supplied_split_input(person, FLAT_SHARE, when)
+        addon = supplied_split_input(person, ADDON_WEEKLY_BASE, when)
+        rows &= split_amount_rows(person, FLAT_SHARE, when, share)
+        rows &= split_amount_rows(person, ADDON_WEEKLY_BASE, when, addon)
+        if not rows.any():
+            continue
+        rows &= _ambiguous_scheme(person, period, when)
+        if not rows.any():
+            continue
+        # The usual net report itself depends on the type. Remove the
+        # declared increase and any basic age addition here to avoid a cycle.
+        rates = current_law_state_pension()
+        increase, _ = declared_increase(person, period, parameters)
+        report = person("state_pension_reported", when)
+        net = report - np.maximum(increase, 0)
+        addition = rates.age_addition(when)
+        age = year - np.where(person("is_male", period), 1951, 1953)
+        weekly = (
+            net.astype(float) / WEEKS_IN_YEAR - (age >= addition.age) * addition.amount
+        )
+        rate = rates.basic_state_pension.amount(when)
+        difference = share.astype(float) * rate + addon - weekly
+        basic |= (
+            rows & (weekly > 0) & (np.abs(difference) <= _rounding_tolerance(weekly))
+        )
+    return basic
+
+
+def _complete_split(person, period, data_year, applies, fitted, share, addon, has):
+    """Work out the half of a split that somebody left out.
+
+    The report is the flat share of the full rate plus the add-on, so with the
+    fitted type either half gives the other. Returns both halves and the rows.
+    """
+    has_share, has_addon = has
+    report = _report(person, period, applies=applies, data_year=data_year)
+    data_type, _ = _split_cohort(
+        person, period, period_(data_year), report.pension_type
+    )
+    kind = data_type.decode_to_str()
+    rate = rate_by_type(data_type, current_law_state_pension(), data_year)
+    weekly = report.reported.astype(float) / WEEKS_IN_YEAR
+    rows = (has_share != has_addon) & (kind == fitted) & (rate > 0) & (weekly > 0)
+    share, addon = (
+        np.zeros(person.count) if value is None else value.astype(float)
+        for value in (share, addon)
+    )
+    with np.errstate(all="ignore"):
+        flat = np.where(has_share, share * rate, weekly - addon)
+        rest = np.where(has_addon, addon, weekly - flat)
+        tolerance = _rounding_tolerance(weekly)
+        rows &= (flat >= -tolerance) & (flat <= rate + tolerance) & (rest >= -tolerance)
+        flat = np.divide(flat, rate, out=np.zeros_like(weekly), where=rows)
+    share = np.where(rows, np.clip(flat, 0, 1), share)
+    return share, np.where(rows, np.maximum(rest, 0), addon), rows
+
+
+def _split_in_use(person, period, data_year, *, applies=None):
     """Use only a split fitted to this person's live type and net report.
 
     ``applies`` marks the people whose State Pension comes from the report;
     None means everyone. An assessed award replaces the report and its split
     for the others, so their values are neither checked nor used.
     """
-    data_year = state_pension_data_year(person, period)
     data_period = period_(data_year)
     share = supplied_split_input(person, FLAT_SHARE, data_period)
     addon = supplied_split_input(person, ADDON_WEEKLY_BASE, data_period)
@@ -780,7 +1221,7 @@ def _split_in_use(person, period, *, applies=None):
                 f"a component is stored for {period}, redefined or abolished",
             )
         if not follow.any():
-            _record_split_decision(simulation, period, "component")
+            _record_split_decision(simulation, period, "component", data_year)
             return None, None
         share, addon, fitted = only_for(follow)
     has_share = split_amount_rows(person, FLAT_SHARE, data_period, share) & follow
@@ -789,7 +1230,34 @@ def _split_in_use(person, period, *, applies=None):
     )
     if applies is not None:
         has_share, has_addon = has_share & applies, has_addon & applies
-    incomplete = np.flatnonzero(has_share != has_addon)
+    half = has_share != has_addon
+    household = state_pension_data_year(person) is None
+    typed = half & (fitted != "NOT_SUPPLIED")
+    if household and period != data_period and typed.any():
+        has = has_share, has_addon
+        completed = _complete_split(
+            person, period, data_year, applies, fitted, share, addon, has
+        )
+        if completed[2].any():
+            share, addon, rows = completed
+            has_share, has_addon = has_share | rows, has_addon | rows
+            half = half & ~rows
+    if half.any() and period != data_period:
+        # Where a component entered for the year of the report took the place
+        # of half a split, later years don't go back to that half either. In a
+        # household they leave it out unless the type settles it. A dataset is refused,
+        # because its one data year feeds every other year.
+        leave_out = half & ~components_follow_formulas(person, data_period)
+        if state_pension_data_year(person) is None:
+            if np.any(half & ~leave_out):
+                _warn_split_ignored(
+                    person, data_year, "half", "only one of its two amounts is entered"
+                )
+            leave_out = half
+        share, addon, fitted = only_for(~leave_out)
+        has_share, has_addon = has_share & ~leave_out, has_addon & ~leave_out
+        half = half & ~leave_out
+    incomplete = np.flatnonzero(half)
     if incomplete.size:
         row = incomplete[0]
         missing, given = (
@@ -803,7 +1271,7 @@ def _split_in_use(person, period, *, applies=None):
     if not has_share.any():
         return None, None
 
-    report = _report(person, period, applies=applies)
+    report = _report(person, period, applies=applies, data_year=data_year)
     raw = person("state_pension_reported", data_year)
     if applies is not None:
         raw = np.where(applies, raw, 0)
@@ -811,7 +1279,9 @@ def _split_in_use(person, period, *, applies=None):
     weekly, tolerance = _check_split_inputs(
         data_year, report.reported, fitted == "NONE", share, addon, raw
     )
-    data_type = person("state_pension_type", data_year)
+    data_type, eligible = _split_cohort(
+        person, period, data_period, report.pension_type
+    )
     kind = data_type.decode_to_str()
     matches = has_share & (fitted != "NOT_SUPPLIED") & (kind == fitted)
     rate = rate_by_type(data_type, current_law_state_pension(), data_year)
@@ -835,12 +1305,14 @@ def _split_in_use(person, period, *, applies=None):
         & fits
         & (kind != "NONE")
         & (report.pension_type.decode_to_str() == kind)
-        & person("is_SP_age", data_year)
+        & eligible
     )
     if not uses.any():
-        _record_split_decision(simulation, period, "no eligible rows")
+        _record_split_decision(simulation, period, "no eligible rows", data_year)
         return None, report
-    _record_split_decision(simulation, period, (uses.size, np.packbits(uses).tobytes()))
+    _record_split_decision(
+        simulation, period, (uses.size, np.packbits(uses).tobytes()), data_year
+    )
     # Rejected add-ons can overflow float32 even though they are finite.
     return (np.where(uses, share, 0), np.where(uses, addon, 0), uses), report
 
@@ -848,10 +1320,14 @@ def _split_in_use(person, period, *, applies=None):
 def state_pension_split_applies(person, period, *, applies=None) -> np.ndarray:
     """Where a supplied split gives basic, new and additional State Pension
     for the period, among the people ``applies`` marks (``_split_in_use``)."""
-    split, _ = _split_in_use(person, period, applies=applies)
-    if split is None:
-        return np.zeros(person.count, dtype=bool)
-    return split[2]
+
+    def calculate(year, rows):
+        split, _ = _split_in_use(person, period, year, applies=rows)
+        if split is None:
+            return np.zeros(person.count, dtype=bool)
+        return split[2]
+
+    return _by_observation(person, period, calculate, applies)
 
 
 def state_pension_component(person, period, parameters, component, *, applies=None):
@@ -863,9 +1339,17 @@ def state_pension_component(person, period, parameters, component, *, applies=No
     three are fitted together (``_data_year_components``). People outside
     ``applies`` get zero.
     """
-    split, report = _split_in_use(person, period, applies=applies)
+
+    def calculate(year, rows):
+        return _component_for_year(person, period, parameters, component, year, rows)
+
+    return _by_observation(person, period, calculate, applies)
+
+
+def _component_for_year(person, period, parameters, component, year, applies):
+    split, report = _split_in_use(person, period, year, applies=applies)
     if report is None:
-        report = _report(person, period, applies=applies)
+        report = _report(person, period, applies=applies, data_year=year)
     if split is None:
         return _cap_component(person, period, parameters, report, component)
     share, addon, uses = split

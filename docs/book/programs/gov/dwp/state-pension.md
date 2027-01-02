@@ -64,7 +64,28 @@ What to enter depends on what you know about the pension:
 | A pension whose rate changed during deferral other than by annual uprating | The total in payment | 0 |
 | A pension put off partly before 6 April 2005 and calculated for a later year | The total in payment | 0 |
 
-With zero weeks the model pays the reported amount as it stands. With weeks it
+Enter each person's total for the year it was observed. For example, £11,973
+in 2025-26 represents the full new pension of £230.25 a week. In 2026-27
+the same share pays £241.30 × 52, or £12,547.60. A later report replaces
+that person's earlier amount, even when the replacement is zero. A partner's
+entry leaves it alone. Enter any included annual late-claim increase as
+`state_pension_increase_in_payment` so that it follows prices separately.
+
+In a household entered by hand, a birth date in the report year identifies
+the pension type in later years and dates the 25p age addition in the report.
+A birth date entered for the calculation year takes precedence for the type.
+If the earlier birth date conflicts with an age entered for the calculation
+year, the model keeps that age and infers the type from it. The calculation
+year still needs an age high enough for a pension. The default age is 40.
+An earlier age stays fixed unless updated. Without a report-year age or
+birth date, the model dates the report from the calculation year when an
+age is entered there.
+
+The pension age timetable starts on 19 July 1995. Annual reports before
+that date count as basic pensions. For reports before 2002 the model uses
+the first available full rate (£75.50 a week in 2002) to estimate the share.
+
+With zero weeks the model adds no further increase. With weeks it
 adds an increase on the whole reported amount apart from the age addition, so
 weeks entered beside a total that already includes the increase count it
 twice. Entering `state_pension` directly overrides the whole calculation.
@@ -108,16 +129,22 @@ calculations. Assessed Category D cases remain outside this calculation.
 The result is a full year's award at claim. Later increases follow prices
 under [section 150](https://www.legislation.gov.uk/ukpga/1992/5/section/150).
 The model has no claim date or separate history of awards. **Weeks carry
-forward until you enter 0 for a later year.** The model recalculates the
-increase on each year’s pension, which can reflect triple-lock rises.
+forward until you enter 0 for a later year.** With the original pension
+report and weeks carried forward, the model applies September price growth
+to the increase at claim. It rounds the new pension's weekly award to
+pennies. For the basic pension it raises the sum of rounded increments.
+Entering weeks
+again, even the same number, calculates a fresh award on that year's rate.
 In a year in which you enter weeks for one person, enter them for everybody:
 a person left out has zero weeks.
 
 For example, enter 52 weeks and £12,547.60 for 2026. With no new inputs in
-2027, the model again adds £724.88. If you report a 2027 total of £13,670.65
-that already includes the price-uprated increase, explicitly enter 0 for
-`state_pension_weeks_deferred` in 2027. Otherwise the model adds £789.88
-and pays £14,460.53 instead of £13,670.65.
+2027, the weekly award rises to £14.43, giving (£250.70 + £14.43) × 52
+= £13,786.76. A declared annual increase follows prices without weekly
+rounding, giving £13,036.40 + £724.88 × 1.035 = £13,786.65. If you report
+that total in 2027, enter 0 for `state_pension_weeks_deferred` or declare
+the included increase. Otherwise the model adds £15.32 × 52 = £796.64
+and pays £14,583.29.
 
 ## Assessed Category D awards (from 2026–27)
 
@@ -277,25 +304,43 @@ September CPI (article 11 of each Order). Until the fix for
 model uprated the part above the full rate by the full rate too.
 
 For the years the Up-rating Orders cover (to April 2026), the model
-reproduces each Order's percentage exactly. For later years the Act sets a
+uses each Order's percentage. Rounding the price index to five decimal
+places can shift the annual amount by a few pence. For later years the Act sets a
 floor, not a rate: the Order must raise additional pensions "by a percentage
 not less than" the rise in prices (s.150(2)), and protected payments by no
-less (s.151A(3)). The model pays exactly September CPI, the floor and what
-every Order has given. A reform that raises the part above the full rate by
+less (s.151A(3)). The model uses September CPI for that floor.
+A reform that raises the part above the full rate by
 more has no parameter to set; it needs a reform to this variable.
 
-A dataset can separate additional pension even below the full rate. Supply
+To separate additional pension below the full rate, supply
 `state_pension_flat_share`, `state_pension_addon_weekly_base` and
-`state_pension_split_type` (BASIC, NEW or NONE) for its first year only.
+`state_pension_split_type` (BASIC, NEW or NONE) for the person's report year
+or the dataset's first year. A small basic pension combined with a larger
+additional pension also needs this split. For £50 a week of additional pension alone, enter a share
+of 0, a weekly add-on of 50 and type BASIC. Without the split the model
+treats the £50 as a partial basic pension and raises it with the basic rate.
 The share times that year's legislated weekly rate plus the weekly add-on
 must match the weekly report less any age addition, allowing for rounding.
-The person must have reached State Pension age in that year and have the
-fitted BASIC or NEW type both then and in the simulated year. Otherwise
-the model uses the default split for that person. It warns about mismatched
+The person must have reached State Pension age by the end of that year (5
+April) and have the fitted BASIC or NEW type both then and in the simulated
+year. In a household,
+whole ages alone can leave the scheme uncertain for men born around 6 April
+1951 and women born around 6 April 1953. A complete split that matches the
+report resolves that uncertainty. A birth date, a fractional age or the months
+since the last birthday, entered for the simulated year or the report year,
+takes precedence. A birth date from 6 April on, entered for any year, rules a
+BASIC split out.
+If the checks fail, the model uses the default split for that person.
+It warns about mismatched
 types and amounts on positive reports. Use NOT_SUPPLIED with two zeros for
-someone without a split. Invalid amounts and incomplete monetary pairs raise
-an error. A stored, redefined or abolished component takes precedence and
-disables the split for that period. After raw holder edits or deletions,
+someone without a split. Invalid amounts raise an error. In a household
+entered by hand, the report and the type settle the other half of a split
+from an earlier year. Without a matching type, half a split is ignored with a
+warning.
+Entering only one of the two amounts stops the calculation in the report
+year itself and in a dataset. A stored, redefined or abolished component
+takes precedence and disables the split for that period, so half a split
+then stops nothing. After raw holder edits or deletions,
 call `simulation.reset_calculations()` before calculating again.
 
 So a reform to the full rates, or to the triple lock, moves only basic and
@@ -672,7 +717,8 @@ triple lock, has £13.00 more than the baseline's £14,879.80. The model treats
 that £13.00 as additional pension, and pays it on top of the higher rate under
 the reform above. A pension reported for a year before 2032-33 isn't affected,
 because the full rates are the same under both. The year of the report is a
-dataset's first year; without a dataset, it is the simulated year.
+dataset's first year. For a household entered by hand, it is each person's
+latest report year up to and including the simulated year.
 
 In each year that the guarantee applies and `outturn` sets no rate, the rise is
 the highest of the triple lock elements still included and the rise needed to

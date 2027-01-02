@@ -7,12 +7,14 @@ class state_pension_flat_share(Variable):
     documentation = (
         "Supply the fraction of the legislated full weekly rate, from zero to one. "
         "Include state_pension_addon_weekly_base and state_pension_split_type "
-        "for the dataset's first year, or the calculation year in a situation. "
+        "for the dataset's first year, or the person's report year in a situation. "
         "The split applies to people over State Pension age in that year when "
         "the fitted BASIC or NEW type matches both years and the parts add up "
         "to the report less any age addition. All three components must use "
         "the model's formulas. Otherwise the model splits at the full rate. "
-        "Invalid amounts or a missing monetary part raise an error."
+        "Invalid amounts raise an error, and so does a missing monetary part in a "
+        "dataset or for the year calculated. In a situation, a part missing from "
+        "an earlier year's report is ignored with a warning."
     )
     entity = Person
     definition_period = YEAR

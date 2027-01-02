@@ -1605,6 +1605,8 @@ class Simulation(CoreSimulation):
         if variable in (
             FLAT_SHARE,
             ADDON_WEEKLY_BASE,
+            "state_pension_reported",
+            "age",
             "benunit_rent",
             "share_of_household_rent",
             "is_claimant_or_partner",

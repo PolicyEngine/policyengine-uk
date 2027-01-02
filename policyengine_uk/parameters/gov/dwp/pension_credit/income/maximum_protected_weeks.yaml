@@ -1,0 +1,11 @@
+description: Maximum weeks of protection modelled for unclaimed pension income after tax credit closure. The annual model cannot represent the part-year first award in 2024-25.
+values:
+  2003-10-06: 0
+  2024-04-06: 0
+  2025-04-06: 52
+metadata:
+  unit: week
+  label: Maximum weeks of Pension Credit protection after tax credit closure
+  reference:
+    - title: Social Security (State Pension Age Claimants Closure of Tax Credits) (Amendment) Regulations 2024, regulations 1 and 4(4)
+      href: https://www.legislation.gov.uk/uksi/2024/611/made

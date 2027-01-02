@@ -259,7 +259,8 @@ REQUIRED_STORED_INPUTS = frozenset(
 # earlier losses, the evidence of earlier study for a maintenance loan, the
 # weeks already paid of Northern Ireland's PIP supplementary payment, who was
 # liable for council tax on the day that counts for Scotland's 2022 award, the
-# mobility categories that vehicle excise duty reads for standard mobility, and
+# mobility categories that vehicle excise duty reads for standard mobility, the
+# State Pension report of a person the year's own input leaves out, and
 # the adoptions and foster placements that name a couple's responsible carer. A
 # single-year export warns about earlier inputs supplied after construction
 # and about earlier supplementary weeks supplied at construction too.
@@ -305,6 +306,7 @@ READS_EARLIER_INPUTS = frozenset(
         "pip_m_moving_around",
         "pip_m_planning_and_following_journeys",
         "pip_m_points",
+        "state_pension_reported",
         "trading_loss",
         "uc_is_adopter_in_first_year",
         "uc_is_responsible_foster_parent_of_child_under_one",
@@ -399,16 +401,21 @@ def _counted_input(simulation, holder, key) -> Optional[np.ndarray]:
     return value
 
 
-def supplied_input_periods(population, variable_name: str) -> List[Period]:
+def supplied_input_periods(
+    population, variable_name: str, *, all_households=False
+) -> List[Period]:
     """Periods for which ``variable_name`` was supplied as an input, on this
     branch or one it was made from, and the supplied value is still stored,
     earliest first. A period whose input a value carried over, calculated or
-    cached in its place has replaced is left out."""
+    cached in its place has replaced is left out. Use all_households only
+    when the caller checks supplied rows itself, across every household."""
     _check_registered(variable_name)
-    return _supplied_periods(population, variable_name)
+    return _supplied_periods(population, variable_name, all_households=all_households)
 
 
-def _supplied_periods(population, variable_name: str) -> List[Period]:
+def _supplied_periods(
+    population, variable_name: str, *, all_households=False
+) -> List[Period]:
     """``supplied_input_periods``, for any variable."""
     simulation = population.simulation
     branch_names = set(_visible_branch_names(simulation))
@@ -425,7 +432,10 @@ def _supplied_periods(population, variable_name: str) -> List[Period]:
             and _supplied_without_reading(
                 simulation, holder, (name, branch_name, period)
             )
-            and not told_not_supplied(population, variable_name, period)
+            and (
+                all_households
+                or not told_not_supplied(population, variable_name, period)
+            )
         },
         key=lambda period: period.start,
     )
