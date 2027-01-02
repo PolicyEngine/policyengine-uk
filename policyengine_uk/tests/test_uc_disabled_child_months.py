@@ -71,6 +71,35 @@ def test_no_addition_above_the_capital_limit(
         assert sim.calculate("scottish_child_payment", 2026).sum() == 0
 
 
+@pytest.mark.parametrize("savings", [17000, 16000.01])
+def test_no_increase_above_the_capital_limit(savings):
+    # The temporary increase ended within 2021-22 and needs entitlement too.
+    situation = family(0, "HIGHER", 2329.60, year=2021)
+    situation["households"]["home"]["savings"] = {2021: savings}
+    sim = Simulation(situation=situation)
+    assert sim.calculate("universal_credit", 2021)[0] == 0
+
+
+def test_leaver_with_an_addition_of_their_own():
+    """A student whose only child leaves school in September 2021. That child's
+    own addition stays spread over the months to August, which is too little,
+    and this change moves nothing."""
+    facts = family(0, "HIGHER", 2329.60, year=2021, age=16)
+    facts["people"]["parent"] = {
+        "age": {2021: 40},
+        "current_education": {2021: "TERTIARY"},
+        "is_in_full_time_education": {2021: True},
+    }
+    facts["people"]["child"].update(
+        months_since_last_birthday={2021: 7},
+        current_education={2021: "NOT_IN_EDUCATION"},
+    )
+    sim = Simulation(situation=facts)
+    assert sim.calculate("universal_credit", 2021)[0] == pytest.approx(
+        4519.4400, abs=0.01
+    )
+
+
 def test_no_addition_from_pension_age():
     # Welfare Reform Act 2012 s 4(1)(b).
     situation = family(0, "HIGHER", 2979.60)
