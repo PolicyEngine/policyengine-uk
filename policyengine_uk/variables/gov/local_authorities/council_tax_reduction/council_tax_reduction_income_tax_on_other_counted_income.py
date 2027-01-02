@@ -332,9 +332,11 @@ def tax_on_pay_and_counted_income(benunit, period, parameters):
     The deduction adds the tax on pay, taken with the uncounted income there, to
     the tax on the rest, taken with neither. An allowance or a reduction that
     the uncounted income uses up in the first part is then missing from both, so
-    the sum can be more than the tax on the income that counts.
+    the sum can be more than the tax on the income that counts. It can also be
+    less, where a couple's Marriage Allowance would change without the pay.
 
-    The limit applies where holding the reliefs changes the tax on the rest.
+    Where holding the reliefs changes the tax on the rest, the deduction is this
+    amount, and the part of a Step 7 charge that the pay brings in.
     Elsewhere the two parts follow the decision that pay is the top slice of a
     person's income, uncounted income included, as in the other means tests.
     There, and without pay or uncounted income, the limit is infinite.
@@ -552,7 +554,7 @@ class council_tax_reduction_tax_with_held_reliefs(Variable):
         "actual values. The comparison beside pay needs this amount "
         "before the ceiling or any adjustment for a supplied assessment. A trade "
         "of somebody else in the home stays in. It is nil where a pensioner's "
-        "scheme leaves nothing out."
+        "scheme leaves nothing out and the couple have no trade."
     )
     reference = [
         "https://www.legislation.gov.uk/uksi/2012/2885/schedule/1/paragraph/17",

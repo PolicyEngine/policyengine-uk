@@ -462,6 +462,15 @@ class council_tax_reduction_tax_deduction(Variable):
                     person, period, parameters
                 )
             )
+            limit = tax_on_pay_and_counted_income(benunit, period, parameters)
+            # Without the pay another spouse might transfer an allowance. Each
+            # spouse's tax then stops at an amount that the couple never pay,
+            # and the sum loses tax. The limit holds their actual reliefs.
+            income_tax_payable = where(
+                np.isfinite(limit),
+                max_(income_tax_payable, brought_back + limit),
+                income_tax_payable,
+            )
             income_tax_payable = min_(
                 income_tax_payable,
                 brought_back
@@ -473,7 +482,7 @@ class council_tax_reduction_tax_deduction(Variable):
                     tax,
                     (income_tax_payable - brought_back) * pensioner_scheme,
                     due_without_pay,
-                    tax_on_pay_and_counted_income(benunit, period, parameters),
+                    limit,
                 ),
             )
         else:
