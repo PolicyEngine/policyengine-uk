@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.income_support_counts_untaxed_benefits import (
+    counts_sda_and_iidb,
+)
 
 
 class income_support_disability_premium(Variable):
@@ -22,7 +25,7 @@ class income_support_disability_premium(Variable):
         # when the younger adult has no qualifying disability.
         amount = where(shared == 0, weekly * WEEKS_IN_YEAR, shared)
         return where(
-            benunit("income_support_counts_untaxed_benefits", period),
+            counts_sda_and_iidb(benunit, period),
             where(qualifies, amount, 0),
             shared,
         )
