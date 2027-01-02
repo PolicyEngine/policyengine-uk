@@ -121,10 +121,10 @@ def _deduction_demand(benunit, period, parameters, allowance_adjustment=0):
 
 
 def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
-    """For families with student income: whether their awards in the twelve
-    assessment periods add up to the year's, and in each period the award
-    before the cap, the deductions and the cap reduction applied. None if
-    nobody has student income.
+    """For families with student income or a disabled child's addition for a
+    part of the year: whether their awards in the twelve assessment periods add
+    up to the year's, and in each period the award before the cap, the
+    deductions and the cap reduction applied. None if nobody has either.
 
     Where a caller or a reform fixes another cap reduction for the year, that
     is shared out in proportion to the awards.
@@ -161,8 +161,9 @@ def uc_reductions_by_period(benunit, period, parameters, *, apply_grace=True):
 
 def uc_reductions(benunit, period, parameters, *, apply_grace=True):
     """The year's (deductions, applied cap reduction). A family with student
-    income can have an award in some assessment periods only, and debts come
-    out of those, so its reductions are worked out in each and added up.
+    income, or with a disabled child's addition for a part of the year, can have
+    an award in some assessment periods only, and debts come out of those, so
+    its reductions are worked out in each and added up.
     ``apply_grace`` as in uc_reductions_by_period."""
     p = parameters(period).gov.dwp.universal_credit.deductions
     deductions, cap_reduction = allocate_uc_reductions(

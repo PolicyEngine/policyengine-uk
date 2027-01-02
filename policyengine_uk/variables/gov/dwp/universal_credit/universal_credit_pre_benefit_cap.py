@@ -1,4 +1,7 @@
 from policyengine_uk.model_api import *
+from policyengine_uk.variables.gov.dwp.universal_credit._assessment_periods import (
+    award_if_claimed,
+)
 
 
 class universal_credit_pre_benefit_cap(Variable):
@@ -21,8 +24,6 @@ class universal_credit_pre_benefit_cap(Variable):
         # under a reform it can measure how gains respond. Working it out here
         # first keeps that measurement from nesting inside the means tests.
         benunit.members("gift_aid_charge", period)
-        award = benunit("uc_maximum_amount", period) - benunit(
-            "uc_income_reduction", period
-        )
+        award = award_if_claimed(benunit, period, parameters)
         forgoes = benunit("forgoes_universal_credit_for_tax_free_childcare", period)
         return where(forgoes, 0, award)

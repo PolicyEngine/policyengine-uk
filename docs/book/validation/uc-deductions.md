@@ -58,7 +58,11 @@ standard allowance. The rules for the main ones are:
 | Child maintenance | The flat rate and any fee, or £8.40 a week for arrears where no maintenance is currently due ([Schedule 7](https://www.legislation.gov.uk/uksi/2013/380/schedule/7) paragraphs 2(1), 3(1) and 3(1A)); £36.40 a month in [2024-25 and 2025-26](https://www.gov.uk/government/publications/benefit-and-pension-rates-2025-to-2026/benefit-and-pension-rates-2025-to-2026) | Not set by the allowance |
 
 Paragraphs 3 and 4 of Schedule 6 set further limits. The law rounds each month's
-percentage to the nearest penny (paragraph 1(2)); the model does not. For rent,
+percentage to the nearest penny (paragraph 1(2)); the model does so only where it
+works out deductions month by month. This includes a calculated part-year
+disabled child addition even when the family has no income above the work
+allowance. The model sums the monthly awards before debts. An entered
+award before the cap or income reduction keeps the yearly calculation. For rent,
 service charges and overpayments, the model's constant share is an assumption.
 
 ### The part above the cap
